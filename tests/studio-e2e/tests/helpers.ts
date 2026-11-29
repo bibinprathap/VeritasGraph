@@ -16,9 +16,11 @@ export const SECTIONS: { id: string; label: string }[] = [
   { id: "memory", label: "Memory" },
   { id: "data", label: "Data" },
   { id: "evaluation", label: "Evaluation" },
+  { id: "medical", label: "Medical Safety" },
   { id: "fine-tune", label: "Fine-tune" },
   { id: "playground", label: "Playground" },
   { id: "graphrag", label: "Knowledge Graph" },
+  { id: "ontology", label: "Ontology" },
 ];
 
 /**

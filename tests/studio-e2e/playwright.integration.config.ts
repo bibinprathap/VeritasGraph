@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 /**
@@ -27,7 +28,24 @@ process.env.VG_DATA_DIR_AUTO ||= ownsDataDir ? "1" : "0";
 process.env.VG_PORT ||= "8210";
 process.env.VG_BASE ||= `http://127.0.0.1:${process.env.VG_PORT}`;
 process.env.STUDIO_URL ||= `${process.env.VG_BASE}/studio`;
-process.env.VG_MODEL ||= "llama3.1:8b";
+
+function detectDefaultModel(): string {
+  const p = spawnSync("ollama", ["list"], { encoding: "utf8", timeout: 10_000 });
+  if (p.status !== 0 || !p.stdout) return "llama3.1:8b";
+  const lines = p.stdout
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  for (let i = 1; i < lines.length; i++) {
+    const name = lines[i].split(/\s+/)[0];
+    if (name && !/embed/i.test(name)) {
+      return name;
+    }
+  }
+  return "llama3.1:8b";
+}
+
+process.env.VG_MODEL ||= detectDefaultModel();
 process.env.VG_REPO_ROOT ||= REPO_ROOT;
 process.env.VG_PYTHON ||= path.join(REPO_ROOT, ".venv/bin/python");
 process.env.OLLAMA_HOST ||= "127.0.0.1:11434";

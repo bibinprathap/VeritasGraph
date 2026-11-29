@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import http from "node:http";
 import { AddressInfo } from "node:net";
+import net from "node:net";
 import { MODEL, Studio, startStudio, vg } from "./vg";
 
 // C10 — tool probes refuse private/metadata networks unless explicitly allowed.
@@ -21,6 +22,26 @@ async function probe(base: string, endpoint: string) {
   return r.json();
 }
 
+async function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.on("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const addr = server.address();
+      if (!addr || typeof addr === "string") {
+        server.close();
+        reject(new Error("Unable to allocate a free localhost port"));
+        return;
+      }
+      const port = addr.port;
+      server.close((err) => {
+        if (err) reject(err);
+        else resolve(port);
+      });
+    });
+  });
+}
+
 test.describe("S2 SSRF guard (C10)", () => {
   let allowPrivate: Studio;
   let allowAll: Studio;
@@ -38,8 +59,10 @@ test.describe("S2 SSRF guard (C10)", () => {
   }
 
   test.beforeAll(async () => {
-    allowPrivate = await startStudio(8211, { STUDIO_TOOL_ALLOWED_NETWORKS: "127.0.0.1/32,172.17.0.0/16" });
-    allowAll = await startStudio(8212, { STUDIO_TOOL_ALLOWED_NETWORKS: "0.0.0.0/0" });
+    const privatePort = await freePort();
+    const allPort = await freePort();
+    allowPrivate = await startStudio(privatePort, { STUDIO_TOOL_ALLOWED_NETWORKS: "127.0.0.1/32,172.17.0.0/16" });
+    allowAll = await startStudio(allPort, { STUDIO_TOOL_ALLOWED_NETWORKS: "0.0.0.0/0" });
     opaReachable = await isReachable(OPA_HEALTH);
     redirector = http.createServer((_req, res) => {
       res.writeHead(302, { Location: "http://169.254.169.254/latest/meta-data/" });

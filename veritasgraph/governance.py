@@ -153,7 +153,7 @@ def record_answer(
     store: SqliteGraphStore,
     *,
     question: str,
-    answer: str,
+    answer: str | None,
     mode: str,
     model: str,
     grounded: bool,
@@ -161,6 +161,7 @@ def record_answer(
     evidence: Dict[str, Any],
     actor: str = "",
 ) -> str:
+    answer_text = "" if answer is None else str(answer)
     answer_id = f"ans_{uuid.uuid4().hex[:12]}"
     with store.transaction() as conn:
         conn.execute(
@@ -173,7 +174,7 @@ def record_answer(
                 mode,
                 model,
                 question,
-                answer,
+                answer_text,
                 int(grounded),
                 int(abstained),
                 store.graph_version(),

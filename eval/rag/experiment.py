@@ -510,8 +510,11 @@ def _msrag_settings(task: str) -> Dict[str, Any]:
         "embed_graph": {"enabled": False},
         "umap": {"enabled": False},
         "snapshots": {"graphml": False, "raw_entities": False, "top_level_nodes": False},
+        # max_tokens sizes each map batch (cl100k). 12000 gave ~12.8k-token map
+        # prompts, which Ollama truncated to 6,146 tokens (dropping the JSON
+        # instructions); 9000 keeps prompt + map output inside num_ctx 12,288.
         "global_search": {"temperature": CFG.generation.temperature,
-                          "max_tokens": 12000, "data_max_tokens": 8000,
+                          "max_tokens": 9000, "data_max_tokens": 8000,
                           "map_max_tokens": 1000, "reduce_max_tokens": 1500,
                           "concurrency": int(EXP["concurrency"])},
     }
@@ -602,9 +605,10 @@ def answer(task: str, system: str) -> None:
     if system == "msrag":
         root = _msrag_root(task)
         qfile = root / "queries.json"
-        qfile.write_text(json.dumps([
-            {"id": it["id"], "query": _qa_query(it["query"]) if task == "hotpotqa" else it["query"]}
-            for it in todo]))
+        # Bare question: GlobalSearch embeds the query in its own JSON map prompt,
+        # and the naive-RAG answer instruction overrides that format (every map
+        # batch is then unparseable). Answer length comes from response_type_qa.
+        qfile.write_text(json.dumps([{"id": it["id"], "query": it["query"]} for it in todo]))
         out = root / "answers_raw.jsonl"
         m = EXP["msrag"]
         rtype = m["response_type_qa"] if task == "hotpotqa" else m["response_type_qfs"]

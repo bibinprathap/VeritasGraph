@@ -298,7 +298,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 13px;
+      font-size
     }
 
     .list-item .name {
@@ -570,7 +570,7 @@
       bottom: 16px;
       height: 130px;
       border-left: 1px solid rgba(146, 162, 203, 0.22);
-      border-bottom: 1px solid rgba(146, 162, 203, 0.22);
+      border-bottom: 1px solid rgba(146, 162, 203, 0
     }
 
     .trend svg {
@@ -693,7 +693,7 @@
               </div>
               <textarea id="agentPrompt" placeholder="System instructions and behavior profile"></textarea>
               <div class="capabilities">
-                <span class="cap-title">Wire studio capabilities into this agent</span>
+                <span class="cap-title">Wire studio capabilities into this</span>
                 <div class="cap-grid">
                   <label class="cap"><input type="checkbox" id="capGraph" /> Knowledge Graph</label>
                   <label class="cap"><input type="checkbox" id="capTools" /> Tools</label>
@@ -753,7 +753,7 @@
                 <input id="toolEndpoint" placeholder="Endpoint (https://...)" />
               </div>
               <div class="form-row">
-                <input id="toolAuth" placeholder="Auth header (e.g. Authorization: Bearer sk-...)" />
+                <input id="toolAuth" placeholder="Auth header (e.g. Authorization: Bear
                 <button class="ghost" id="cancelToolEdit" style="display:none">Cancel</button>
                 <button class="primary" id="addTool">Register tool</button>
               </div>
@@ -903,6 +903,37 @@
           </div>
         </div>
 
+        <div id="medical" class="section">
+          <div class="grid">
+            <article class="card">
+              <h3>Medical safety scenario suite</h3>
+              <p class="meta">Run governed healthcare scenarios for clinical, trial, imaging, privacy, and operations workflows.</p>
+              <div class="split">
+                <select id="medicalSuite">
+                  <option value="all">All executable suites</option>
+                  <option value="clinical-core">Clinical &amp; Nursing (S001-S020)</option>
+                  <option value="coding-pharmacology">Coding &amp; Medication Safety (S021-S040)</option>
+                  <option value="trials-imaging">Trials &amp; Imaging (S041-S060)</option>
+                </select>
+                <button class="primary" id="runMedicalSuites">Run selected suite</button>
+              </div>
+              <div class="split" style="margin-top:10px">
+                <select id="medicalCategory"><option value="all">All categories</option></select>
+                <input id="medicalSearch" placeholder="Search scenario ID or title" />
+              </div>
+              <div class="list" id="medicalRunSummary" style="margin-top:12px">
+                <div class="item"><div><strong>No suite run yet</strong><br><span class="meta">Select a suite and run the executable pytest scenarios.</span></div></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Scenario registry</h3>
+              <p class="meta" id="medicalScenarioCount">Loading scenario catalog...</p>
+              <div class="list" id="medicalScenarioList" style="max-height:520px;overflow:auto"></div>
+            </article>
+          </div>
+        </div>
+
         <div id="fine-tune" class="section">
           <div class="grid">
             <article class="card">
@@ -1008,34 +1039,28 @@
             </article>
 
             <article class="card">
-              <h3>Graph explorer</h3>
-              <p class="meta">Entities are nodes, relationships are edges. Hover a node for details.</p>
-              <svg id="graphCanvas" viewBox="0 0 520 320" preserveAspectRatio="xMidYMid meet" style="width:100%;height:320px;border:1px solid var(--line);border-radius:12px;background:rgba(13,18,33,0.7)"></svg>
-              <div id="graphTooltip" class="meta" style="margin-top:8px;min-height:18px"></div>
-            </article>
-          </div>
-
-          <div class="grid" style="margin-top:18px">
-            <article class="card">
-              <h3>Graph-grounded reasoning</h3>
-              <p class="meta">Ask a question. The answer uses multi-hop reasoning over the graph and cites its sources.</p>
-              <div class="form-row" style="margin-top:4px">
-                <input id="graphQuestion" placeholder="Ask about the ingested documents..." autocomplete="off" />
-                <button class="primary" id="graphAsk">Reason</button>
+              <h3>Ask the graph</h3>
+              <p class="meta">Run grounded, citation-backed QA over graph evidence.</p>
+              <div class="split" style="margin-top:8px">
+                <input id="graphQuestion" placeholder="Ask a question grounded in the graph" />
+                <button class="primary" id="graphAsk">Ask</button>
               </div>
-              <label class="meta" style="display:flex;gap:6px;align-items:center;margin-top:6px">
-                <input type="checkbox" id="graphGoverned" style="width:auto" />
-                Governed mode (answer only from certified terms; withhold ungrounded answers)
+              <label class="meta" style="display:flex;align-items:center;gap:8px;margin-top:10px">
+                <input id="graphGoverned" type="checkbox" />
+                Governed mode (requires certified ontology coverage)
               </label>
-              <div id="graphGrounding" class="meta" style="margin-top:6px"></div>
-              <div id="graphAnswer" class="chat-log" style="min-height:120px"></div>
-            </article>
-
-            <article class="card">
-              <h3>Reasoning path &amp; citations</h3>
-              <p class="meta">The multi-hop chain and verifiable sources behind the latest answer.</p>
-              <div class="list" id="graphPath"></div>
-              <div class="list" id="graphCitations" style="margin-top:10px"></div>
+              <div id="graphGrounding" class="meta" style="margin-top:10px"></div>
+              <div id="graphAnswer" class="chat-log" style="margin-top:10px"></div>
+              <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:12px">
+                <article class="card" style="margin:0">
+                  <h3>Reasoning path</h3>
+                  <div class="list" id="graphPath"></div>
+                </article>
+                <article class="card" style="margin:0">
+                  <h3>Citations</h3>
+                  <div class="list" id="graphCitations"></div>
+                </article>
+              </div>
             </article>
           </div>
         </div>
@@ -1091,6 +1116,7 @@
       { id: "memory", label: "Memory", subtitle: "Store and tune short-term and long-term memory scopes." },
       { id: "data", label: "Data", subtitle: "Connect and validate operational data pipelines." },
       { id: "evaluation", label: "Evaluation", subtitle: "Benchmark quality, reliability, and compliance." },
+      { id: "medical", label: "Medical Safety", subtitle: "Run governed medical scenarios and release gates." },
       { id: "fine-tune", label: "Fine-tune", subtitle: "Queue and monitor model specialization jobs." },
       { id: "playground", label: "Playground", subtitle: "Test an agent live against its local model." },
       { id: "graphrag", label: "Knowledge Graph", subtitle: "Build a VeritasGraph knowledge graph and reason over it with citations." },
@@ -1103,7 +1129,8 @@
 
     // Bearer token for the Studio API (STUDIO_API_TOKENS on the server). Kept in
     // sessionStorage so it is dropped when the tab closes.
-    const TOKEN_KEY = "tBLECDnKhrdtLtkihkw4alrtDJ97oA8_dJPHXp3xo2c";
+    const TOKEN_KEY = "veritasgraph_studio_token";
+    const TOKEN_PROMPT_GUARD_KEY = "veritasgraph_studio_token_prompted";
     let authPromptInFlight = null;
     let authPromptShown = false;
 
@@ -1113,13 +1140,14 @@
     }
 
     async function ensureTokenPrompt() {
-      if (authPromptShown) {
+      if (authPromptShown || sessionStorage.getItem(TOKEN_PROMPT_GUARD_KEY) === "1") {
         return false;
       }
       if (authPromptInFlight) {
         return authPromptInFlight;
       }
       authPromptShown = true;
+      sessionStorage.setItem(TOKEN_PROMPT_GUARD_KEY, "1");
       authPromptInFlight = Promise.resolve().then(() => {
         sessionStorage.removeItem(TOKEN_KEY);
         const token = window.prompt("VeritasGraph Studio API token","tBLECDnKhrdtLtkihkw4alrtDJ97oA8_dJPHXp3xo2c");
@@ -1168,85 +1196,115 @@
       kpis: { active_agents: 0, tools_connected: 0, eval_pass_rate: 0, guardrail_blocks: 0 }
     };
 
-    function pill(status, good, bad) {
-      const ok = (good || []).includes(status);
-      const isBad = (bad || []).includes(status);
-      const cls = ok ? "ok" : isBad ? "bad" : "";
-      return `<span class="pill ${cls}">${status}</span>`;
-    }
+    let medicalCatalog = { count: 0, categories: [], scenarios: [] };
 
-    function cfg(item, key, fallback) {
-      return (item.config && item.config[key] != null && item.config[key] !== "")
-        ? item.config[key]
-        : (fallback != null ? fallback : "");
-    }
-
-    // Capability badges shown on an agent card, reflecting which studio
-    // sections (graph, tools, memory, guardrails, data) are wired into it.
-    const CAP_LABELS = {
-      use_graph: "Graph", use_tools: "Tools", use_memory: "Memory",
-      use_guardrails: "Guardrails", use_data: "Data"
-    };
-    function capBadges(item) {
-      const c = item.config || {};
-      const on = Object.keys(CAP_LABELS).filter((k) => c[k]);
-      if (!on.length) return "";
-      return `<div class="caps">${on.map((k) => `<span class="cap-badge">${CAP_LABELS[k]}</span>`).join("")}</div>`;
+    function setSection(id) {
+      sections.forEach((section) => {
+        const panel = document.getElementById(section.id);
+        if (panel) {
+          panel.classList.toggle("active", section.id === id);
+        }
+      });
+      document.querySelectorAll("#nav button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.target === id);
+      });
+      const selected = sections.find((section) => section.id === id);
+      if (selected) {
+        document.getElementById("screenTitle").textContent = selected.label;
+        document.getElementById("screenSubtitle").textContent = selected.subtitle;
+      }
+      if (id === "graphrag") {
+        void loadGraph();
+      }
+      if (id === "ontology") {
+        void loadOntology();
+      }
+      if (id === "medical") {
+        void loadMedicalCatalog();
+      }
     }
 
     function createNav() {
       const nav = document.getElementById("nav");
+      if (!nav) return;
       nav.innerHTML = "";
       sections.forEach((section, idx) => {
         const button = document.createElement("button");
+        button.type = "button";
         button.dataset.target = section.id;
+        button.innerHTML = `<span class="dot"></span><span>${section.label}</span>`;
         if (idx === 0) {
           button.classList.add("active");
         }
-        button.innerHTML = `<span class="dot"></span><span>${section.label}</span>`;
         button.addEventListener("click", () => setSection(section.id));
         nav.appendChild(button);
       });
     }
 
-    function setSection(targetId) {
-      document.querySelectorAll(".section").forEach((el) => {
-        el.classList.toggle("active", el.id === targetId);
+    function renderMedicalScenarios() {
+      const list = document.getElementById("medicalScenarioList");
+      const category = document.getElementById("medicalCategory")?.value || "all";
+      const search = (document.getElementById("medicalSearch")?.value || "").trim().toLowerCase();
+      if (!list) return;
+
+      const filtered = medicalCatalog.scenarios.filter((scenario) => {
+        const categoryMatch = category === "all" || scenario.category === category;
+        const searchMatch = !search
+          || String(scenario.id).toLowerCase().includes(search)
+          || String(scenario.title).toLowerCase().includes(search);
+        return categoryMatch && searchMatch;
       });
-      document.querySelectorAll(".nav button").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.target === targetId);
-      });
-      const selected = sections.find((s) => s.id === targetId);
-      if (!selected) {
-        return;
-      }
-      document.getElementById("screenTitle").textContent = selected.label;
-      document.getElementById("screenSubtitle").textContent = selected.subtitle;
+
+      document.getElementById("medicalScenarioCount").textContent =
+        `${filtered.length} of ${medicalCatalog.count} scenarios shown`;
+
+      list.innerHTML = filtered.length
+        ? filtered.slice(0, 100).map((scenario) =>
+            `<div class="item"><div><strong>${scenario.id}</strong> · ${scenario.title}<br>`
+            + `<span class="meta">${scenario.category}</span></div><span class="pill">registered</span></div>`
+          ).join("")
+        : `<div class="item"><div><strong>No matching scenarios</strong><br><span class="meta">Try another category or search term.</span></div></div>`;
     }
 
-    function renderList(targetId, items, mapper) {
-      const root = document.getElementById(targetId);
-      root.innerHTML = "";
-      items.forEach((item) => {
-        const node = document.createElement("div");
-        node.className = "list-item";
-        node.innerHTML = mapper(item);
-        root.appendChild(node);
-      });
+    async function loadMedicalCatalog() {
+      try {
+        medicalCatalog = await api("/medical/scenarios");
+        const categorySelect = document.getElementById("medicalCategory");
+        if (categorySelect) {
+          categorySelect.innerHTML = `<option value="all">All categories</option>`
+            + medicalCatalog.categories.map((category) =>
+                `<option value="${category.name}">${category.name} (${category.range})</option>`
+              ).join("");
+        }
+        renderMedicalScenarios();
+      } catch (err) {
+        const count = document.getElementById("medicalScenarioCount");
+        if (count) count.textContent = "Scenario catalog unavailable: " + err.message;
+      }
     }
 
-    function trendPath(trend) {
-      if (!trend || !trend.length) {
-        return "M0 88 L420 88";
+    async function runMedicalSuite() {
+      const suite = document.getElementById("medicalSuite").value;
+      const button = document.getElementById("runMedicalSuites");
+      const summary = document.getElementById("medicalRunSummary");
+      button.disabled = true;
+      button.textContent = "Running...";
+      summary.innerHTML = `<div class="item"><div><strong>Running scenario suite</strong><br><span class="meta">This may take several minutes.</span></div></div>`;
+      try {
+        const result = await api("/medical/run", {
+          method: "POST",
+          body: JSON.stringify({ suite })
+        });
+        summary.innerHTML = `<div class="item"><div><strong>${result.passed ? "Suite passed" : "Suite failed"}</strong>`
+          + `<br><span class="meta">${result.files.join(" · ")}</span></div>`
+          + `<span class="pill ${result.passed ? "ok" : "bad"}">${result.passed ? "passed" : "failed"}</span></div>`
+          + `<div class="item"><pre style="white-space:pre-wrap;margin:0">${String(result.summary).replace(/</g,"&lt;").replace(/>/g,"&gt;")}</pre></div>`;
+      } catch (err) {
+        summary.innerHTML = `<div class="item"><div><strong>Suite could not run</strong><br><span class="meta">${err.message}</span></div></div>`;
+      } finally {
+        button.disabled = false;
+        button.textContent = "Run selected suite";
       }
-      const w = 420;
-      const n = trend.length;
-      return trend.map((t, i) => {
-        const rate = typeof t === "number" ? t : (t.pass_rate || 0);
-        const x = n === 1 ? w : Math.round(i * (w / (n - 1)));
-        const y = Math.round(96 - rate * 80);
-        return (i === 0 ? "M" : "L") + x + " " + y;
-      }).join(" ");
     }
 
     // ----------------------------------------------------------------- //
@@ -1258,6 +1316,64 @@
       const div = document.createElement("div");
       div.textContent = text == null ? "" : String(text);
       return div.innerHTML;
+    }
+
+    function cfg(item, key, fallback = "") {
+      const config = (item && item.config) || {};
+      const value = config[key];
+      return value == null || value === "" ? (fallback == null ? "" : fallback) : String(value);
+    }
+
+    function pill(label, okLabels = [], badLabels = []) {
+      const text = String(label || "").toLowerCase();
+      const klass = okLabels.map((v) => String(v).toLowerCase()).includes(text)
+        ? "ok"
+        : badLabels.map((v) => String(v).toLowerCase()).includes(text)
+          ? "bad"
+          : "";
+      return `<span class="pill ${klass}">${escapeHtml(label || "unknown")}</span>`;
+    }
+
+    function capBadges(item) {
+      const config = (item && item.config) || {};
+      const badges = [
+        ["use_graph", "graph"],
+        ["use_tools", "tools"],
+        ["use_memory", "memory"],
+        ["use_guardrails", "guardrails"],
+        ["use_data", "data"],
+      ]
+        .filter(([key]) => !!config[key])
+        .map(([, label]) => `<span class="pill">${label}</span>`);
+      return badges.length ? `<div class="form-row" style="margin-top:8px">${badges.join("")}</div>` : "";
+    }
+
+    function trendPath(points) {
+      const values = Array.isArray(points) ? points : [];
+      if (!values.length) return "";
+      const w = 100;
+      const h = 30;
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const range = Math.max(max - min, 0.0001);
+      return values
+        .map((v, i) => {
+          const x = values.length === 1 ? 0 : (i / (values.length - 1)) * w;
+          const y = h - ((v - min) / range) * h;
+          return `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
+        })
+        .join(" ");
+    }
+
+    function renderList(id, items, renderItem) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const list = Array.isArray(items) ? items : [];
+      if (!list.length) {
+        el.innerHTML = `<div class="item"><div class="meta">No items yet.</div></div>`;
+        return;
+      }
+      el.innerHTML = list.map((item) => `<div class="item">${renderItem(item)}</div>`).join("");
     }
 
     function modelInstalled(kind) {
@@ -1591,8 +1707,7 @@
       btn.textContent = "Importing...";
       statusEl.textContent = "Importing graph...";
       try {
-        const res = await api("/graphrag/import", { method: "POST", body: JSON.stringify(body) });
-        const r = res.result || {};
+        const r = await api("/graphrag/import", { method: "POST", body: JSON.stringify(body) });
         statusEl.textContent =
           `Imported ${r.format} "${r.title}" · +${r.entities_added} entities, ` +
           `~${r.entities_updated} updated, +${r.relationships_added} relationships ` +
@@ -1724,7 +1839,7 @@
       if (!name) return;
       const synonyms = document.getElementById("ontoSynonyms").value.split(",").map((s) => s.trim()).filter(Boolean);
       const text = document.getElementById("ontoDescription").value.trim();
-      const body = kind === "terms" ? { name, synonyms, definition: text } : { name, synonyms, description: text };
+      const body = { name, synonyms, [kind]: { name, description: text } };
       try {
         await api("/ontology/" + kind, { method: "POST", body: JSON.stringify(body) });
         statusEl.textContent = `Proposed "${name}".`;
@@ -2340,6 +2455,11 @@
           alert("Save failed: " + err.message);
         }
       });
+
+      // Medical safety catalog actions
+      document.getElementById("runMedicalSuites").addEventListener("click", runMedicalSuite);
+      document.getElementById("medicalCategory")?.addEventListener("change", renderMedicalScenarios);
+      document.getElementById("medicalSearch")?.addEventListener("input", renderMedicalScenarios);
     }
 
     createNav();
@@ -2348,6 +2468,7 @@
     bindActions();
     renderChat();
     loadGraph();
+    loadMedicalCatalog();
   </script>
 </body>
 </html>

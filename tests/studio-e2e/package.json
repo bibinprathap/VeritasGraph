@@ -8,6 +8,7 @@
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
+    "test:100": "playwright test tests/studio-100.spec.ts",
     "report": "playwright show-report",
     "install:browsers": "playwright install chromium"
   },

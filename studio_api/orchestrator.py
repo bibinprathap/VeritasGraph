@@ -31,6 +31,11 @@ from studio_api.compression import ContextBudgeter, budgeter as _default_budgete
 from studio_api.graphrag_engine import GraphRAGEngine, engine as _default_engine
 from studio_api.netguard import assert_safe_url
 from studio_api.store import StudioStore
+from veritasgraph.vendor.smallmodel_runtime.messages import split_thinking_and_content
+from veritasgraph.vendor.smallmodel_runtime.parsing import (
+    extract_tool_calls_from_text,
+    normalize_tool_calls,
+)
 
 
 class _NoRedirect(urlrequest.HTTPRedirectHandler):
@@ -89,6 +94,27 @@ def _split_terms(raw: Any) -> List[str]:
     if isinstance(raw, str):
         return [t.strip().lower() for t in raw.split(",") if t.strip()]
     return []
+
+
+def parse_model_output(content: str, message: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Normalize assistant output into text, reasoning and tool-call fields.
+
+    Supports both explicit OpenAI-style message fields and embedded tag format.
+    """
+    reasoning_content, clean_content = split_thinking_and_content(content)
+    clean_content, embedded_tool_calls = extract_tool_calls_from_text(clean_content)
+
+    direct_tool_calls = []
+    direct_reasoning = ""
+    if isinstance(message, dict):
+        direct_tool_calls = normalize_tool_calls(message.get("tool_calls") or [])
+        direct_reasoning = str(message.get("reasoning_content") or "").strip()
+
+    return {
+        "content": clean_content,
+        "reasoning_content": direct_reasoning or reasoning_content,
+        "tool_calls": direct_tool_calls or embedded_tool_calls,
+    }
 
 
 class Orchestrator:

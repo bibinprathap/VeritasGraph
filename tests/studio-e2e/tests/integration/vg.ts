@@ -86,6 +86,9 @@ export async function startStudio(port: number, env: Record<string, string>, dat
   const base = `http://127.0.0.1:${port}`;
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
+    if (/address already in use/i.test(stderr)) {
+      throw new Error(`Studio on :${port} could not bind the requested port: ${stderr.slice(-2000)}`);
+    }
     if (proc.exitCode !== null) throw new Error(`Studio on :${port} exited: ${stderr.slice(-2000)}`);
     try {
       const r = await fetch(`${base}/health`);

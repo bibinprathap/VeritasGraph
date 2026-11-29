@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from studio_api.dependencies import get_store
 from studio_api.models import PlaygroundChatRequest
-from studio_api.orchestrator import Orchestrator
+from studio_api.orchestrator import Orchestrator, parse_model_output
 from studio_api.routes.models import list_models
 from studio_api.store import StudioStore
 
@@ -135,10 +135,12 @@ async def chat(
             ),
         ) from exc
 
-    raw_reply = (result.get("message") or {}).get("content", "")
+    message = result.get("message") or {}
+    raw_reply = message.get("content", "")
+    parsed = parse_model_output(raw_reply, message)
     # Output guardrails + memory persistence + data logging.
     final = orchestrator.finalize(
-        agent, prepared["user_text"], raw_reply, prepared["trace"]
+        agent, prepared["user_text"], parsed["content"], prepared["trace"]
     )
 
     return {
@@ -148,6 +150,8 @@ async def chat(
         "model_requested": requested_model,
         "model_note": model_note,
         "reply": final["reply"],
+        "reasoning_content": parsed["reasoning_content"],
+        "tool_calls": parsed["tool_calls"],
         "blocked": False,
         "eval_count": result.get("eval_count"),
         "total_duration": result.get("total_duration"),

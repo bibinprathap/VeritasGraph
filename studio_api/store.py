@@ -65,6 +65,11 @@ class StudioStore:
         self._guardrail_blocks: int = 0
         self._draft = WorkspaceDraft()
         self._deploy_history: List[Dict[str, Any]] = []
+        self._workflows: Dict[str, Dict[str, Any]] = {}
+        self._workflow_runs: Dict[str, Dict[str, Any]] = {}
+        self._workflow_events: Dict[str, List[Dict[str, Any]]] = {}
+        self._approvals: Dict[str, Dict[str, Any]] = {}
+        self._traces: Dict[str, Dict[str, Any]] = {}
         # Per-agent conversation memory and interaction data logs, used by the
         # orchestration pipeline to wire Memory and Data into agent runs.
         self._agent_memory: Dict[str, List[Dict[str, Any]]] = {}
@@ -391,6 +396,223 @@ class StudioStore:
             return list(self._deploy_history)
 
     # ------------------------------------------------------------------ #
+    # Workflows, approvals, traces
+    # ------------------------------------------------------------------ #
+    def list_workflows(self) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = list(self._workflows.values())
+        return sorted(rows, key=lambda r: r.get("created_at", 0.0), reverse=True)
+
+    def get_workflow(self, workflow_id: str) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            row = self._workflows.get(workflow_id)
+        return dict(row) if row else None
+
+    def ensure_workflow(self, name: str, actor: str, description: str = "") -> Dict[str, Any]:
+        now = time.time()
+        with self._lock:
+            for row in self._workflows.values():
+                if str(row.get("name", "")).strip().lower() == name.strip().lower():
+                    return dict(row)
+            wid = _new_id("wf")
+            row = {
+                "id": wid,
+                "name": name,
+                "description": description,
+                "owner": actor,
+                "status": "active",
+                "created_at": now,
+                "updated_at": now,
+            }
+            self._workflows[wid] = row
+        self._persist()
+        return dict(row)
+
+    def list_workflow_runs(self, workflow_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = list(self._workflow_runs.values())
+        if workflow_id:
+            rows = [r for r in rows if r.get("workflow_id") == workflow_id]
+        return sorted(rows, key=lambda r: r.get("started_at", 0.0), reverse=True)
+
+    def get_workflow_run(self, run_id: str) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            row = self._workflow_runs.get(run_id)
+        return dict(row) if row else None
+
+    def _append_workflow_event(self, run_id: str, event_type: str, actor: str, detail: Dict[str, Any]) -> Dict[str, Any]:
+        evt = {
+            "id": _new_id("wev"),
+            "run_id": run_id,
+            "type": event_type,
+            "actor": actor,
+            "at": time.time(),
+            "detail": detail,
+        }
+        self._workflow_events.setdefault(run_id, []).append(evt)
+        return evt
+
+    def list_workflow_events(self, run_id: str) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = list(self._workflow_events.get(run_id, []))
+        return sorted(rows, key=lambda r: r.get("at", 0.0))
+
+    def start_workflow_run(self, workflow_id: str, actor: str, role: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        now = time.time()
+        with self._lock:
+            workflow = self._workflows.get(workflow_id)
+            if workflow is None:
+                raise KeyError("Workflow not found")
+            run_id = _new_id("wfr")
+            trace_id = _new_id("trc")
+            run = {
+                "run_id": run_id,
+                "workflow_id": workflow_id,
+                "actor": actor,
+                "role": role,
+                "status": "running",
+                "input": payload,
+                "output": None,
+                "started_at": now,
+                "ended_at": None,
+                "trace_id": trace_id,
+                "suspend_payload": None,
+                "resume_payload": None,
+            }
+            self._workflow_runs[run_id] = run
+            self._workflow_events[run_id] = []
+            self._append_workflow_event(run_id, "run_started", actor, {"status": "running"})
+            self._traces[trace_id] = {
+                "trace_id": trace_id,
+                "run_id": run_id,
+                "workflow_id": workflow_id,
+                "status": "running",
+                "started_at": now,
+                "ended_at": None,
+                "spans": [
+                    {
+                        "span_id": _new_id("spn"),
+                        "name": "workflow.start",
+                        "status": "ok",
+                        "started_at": now,
+                        "ended_at": now,
+                        "attrs": {"actor": actor, "role": role},
+                    }
+                ],
+            }
+        self._persist()
+        return dict(run)
+
+    def _set_run_status(self, run_id: str, status: str, actor: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        now = time.time()
+        with self._lock:
+            run = self._workflow_runs.get(run_id)
+            if run is None:
+                raise KeyError("Workflow run not found")
+            run["status"] = status
+            if status in {"completed", "failed", "canceled"}:
+                run["ended_at"] = now
+            if status == "suspended":
+                run["suspend_payload"] = payload or {}
+                aid = _new_id("apr")
+                self._approvals[aid] = {
+                    "approval_id": aid,
+                    "run_id": run_id,
+                    "workflow_id": run.get("workflow_id"),
+                    "action": "resume_workflow",
+                    "risk_level": (payload or {}).get("risk_level", "high"),
+                    "required_role": (payload or {}).get("required_role", "admin"),
+                    "status": "pending",
+                    "requested_by": actor,
+                    "approver": None,
+                    "decision": None,
+                    "comment": "",
+                    "timestamp": now,
+                }
+                run["approval_id"] = aid
+            if status == "running" and payload is not None:
+                run["resume_payload"] = payload
+            self._append_workflow_event(run_id, f"run_{status}", actor, payload or {})
+            trace_id = run.get("trace_id")
+            trace = self._traces.get(trace_id) if trace_id else None
+            if trace is not None:
+                trace["status"] = status
+                if status in {"completed", "failed", "canceled"}:
+                    trace["ended_at"] = now
+                trace.setdefault("spans", []).append(
+                    {
+                        "span_id": _new_id("spn"),
+                        "name": f"workflow.{status}",
+                        "status": "ok",
+                        "started_at": now,
+                        "ended_at": now,
+                        "attrs": payload or {},
+                    }
+                )
+        self._persist()
+        return dict(run)
+
+    def suspend_workflow_run(self, run_id: str, actor: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        return self._set_run_status(run_id, "suspended", actor, payload)
+
+    def resume_workflow_run(self, run_id: str, actor: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        return self._set_run_status(run_id, "running", actor, payload)
+
+    def cancel_workflow_run(self, run_id: str, actor: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        return self._set_run_status(run_id, "canceled", actor, payload)
+
+    def complete_workflow_run(self, run_id: str, actor: str, output: Dict[str, Any]) -> Dict[str, Any]:
+        with self._lock:
+            run = self._workflow_runs.get(run_id)
+            if run is None:
+                raise KeyError("Workflow run not found")
+            run["output"] = output
+        return self._set_run_status(run_id, "completed", actor, {"output_keys": sorted(output.keys())})
+
+    def list_approvals(self, status: Optional[str] = None) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = list(self._approvals.values())
+        if status:
+            rows = [r for r in rows if r.get("status") == status]
+        return sorted(rows, key=lambda r: r.get("timestamp", 0.0), reverse=True)
+
+    def decide_approval(self, approval_id: str, decision: str, approver: str, comment: str = "") -> Dict[str, Any]:
+        if decision not in {"approved", "rejected"}:
+            raise ValueError("Unsupported approval decision")
+        now = time.time()
+        with self._lock:
+            row = self._approvals.get(approval_id)
+            if row is None:
+                raise KeyError("Approval not found")
+            row["status"] = decision
+            row["decision"] = decision
+            row["approver"] = approver
+            row["comment"] = comment
+            row["timestamp"] = now
+            run_id = row.get("run_id")
+            run = self._workflow_runs.get(run_id) if run_id else None
+            if run is not None:
+                self._append_workflow_event(str(run_id), f"approval_{decision}", approver, {"approval_id": approval_id, "comment": comment})
+        self._persist()
+        return dict(row)
+
+    def list_traces(self) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = list(self._traces.values())
+        return sorted(rows, key=lambda r: r.get("started_at", 0.0), reverse=True)
+
+    def get_trace(self, trace_id: str) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            row = self._traces.get(trace_id)
+        return dict(row) if row else None
+
+    def get_trace_spans(self, trace_id: str) -> List[Dict[str, Any]]:
+        with self._lock:
+            trace = self._traces.get(trace_id)
+            spans = list((trace or {}).get("spans", []))
+        return sorted(spans, key=lambda s: s.get("started_at", 0.0))
+
+    # ------------------------------------------------------------------ #
     # Persistence
     # ------------------------------------------------------------------ #
     def _persist(self) -> None:
@@ -406,6 +628,11 @@ class StudioStore:
             "deploy_history": self._deploy_history,
             "agent_memory": self._agent_memory,
             "agent_data": self._agent_data,
+            "workflows": list(self._workflows.values()),
+            "workflow_runs": list(self._workflow_runs.values()),
+            "workflow_events": self._workflow_events,
+            "approvals": list(self._approvals.values()),
+            "traces": list(self._traces.values()),
         }
         try:
             _DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -443,6 +670,23 @@ class StudioStore:
             self._deploy_history = snapshot.get("deploy_history", [])
             self._agent_memory = snapshot.get("agent_memory", {})
             self._agent_data = snapshot.get("agent_data", {})
+            self._workflows = {
+                item["id"]: item for item in snapshot.get("workflows", []) if isinstance(item, dict) and item.get("id")
+            }
+            self._workflow_runs = {
+                item["run_id"]: item for item in snapshot.get("workflow_runs", []) if isinstance(item, dict) and item.get("run_id")
+            }
+            self._workflow_events = {
+                key: value
+                for key, value in snapshot.get("workflow_events", {}).items()
+                if isinstance(key, str) and isinstance(value, list)
+            }
+            self._approvals = {
+                item["approval_id"]: item for item in snapshot.get("approvals", []) if isinstance(item, dict) and item.get("approval_id")
+            }
+            self._traces = {
+                item["trace_id"]: item for item in snapshot.get("traces", []) if isinstance(item, dict) and item.get("trace_id")
+            }
         return True
 
     # ------------------------------------------------------------------ #

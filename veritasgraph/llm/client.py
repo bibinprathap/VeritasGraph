@@ -11,6 +11,11 @@ import httpx
 
 from veritasgraph.llm.config import Endpoint
 from veritasgraph.llm.netpolicy import assert_local_endpoint
+from veritasgraph.vendor.smallmodel_runtime.messages import split_thinking_and_content
+from veritasgraph.vendor.smallmodel_runtime.parsing import (
+    extract_tool_calls_from_text,
+    normalize_tool_calls,
+)
 
 log = logging.getLogger("veritasgraph.llm")
 
@@ -54,14 +59,39 @@ class _Http:
 
 
 class ChatClient(_Http):
-    def complete(
+    @staticmethod
+    def _normalize_message_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+        choice = (payload.get("choices") or [{}])[0]
+        message = choice.get("message") or {}
+        raw_content = (message.get("content") or "") if isinstance(message, dict) else ""
+
+        reasoning_content, cleaned = split_thinking_and_content(raw_content)
+        cleaned, embedded_tool_calls = extract_tool_calls_from_text(cleaned)
+
+        direct_calls = []
+        if isinstance(message, dict):
+            direct_calls = normalize_tool_calls(message.get("tool_calls") or [])
+        tool_calls = direct_calls or embedded_tool_calls
+
+        direct_reasoning = ""
+        if isinstance(message, dict):
+            direct_reasoning = str(message.get("reasoning_content") or "").strip()
+
+        return {
+            "content": cleaned,
+            "reasoning_content": direct_reasoning or reasoning_content,
+            "tool_calls": tool_calls,
+            "raw_content": raw_content,
+        }
+
+    def complete_message(
         self,
         messages: List[Message],
         *,
         temperature: float = 0.0,
         max_tokens: Optional[int] = None,
         response_format: Optional[Dict[str, Any]] = None,
-    ) -> str:
+    ) -> Dict[str, Any]:
         body: Dict[str, Any] = {
             "model": self.ep.model,
             "messages": messages,
@@ -75,7 +105,21 @@ class ChatClient(_Http):
             body["response_format"] = response_format
         resp = self.post("/chat/completions", body)
         if resp.status_code >= 400:
-            # Never echo the request body: it may contain schema samples.
             raise LLMError(f"chat completion rejected ({resp.status_code})", resp.status_code)
-        choice = (resp.json().get("choices") or [{}])[0]
-        return (choice.get("message") or {}).get("content") or ""
+        return self._normalize_message_payload(resp.json())
+
+    def complete(
+        self,
+        messages: List[Message],
+        *,
+        temperature: float = 0.0,
+        max_tokens: Optional[int] = None,
+        response_format: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        parsed = self.complete_message(
+            messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            response_format=response_format,
+        )
+        return parsed["raw_content"]

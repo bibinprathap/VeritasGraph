@@ -38,6 +38,9 @@ jobs:
       - name: Ruff
         run: ruff check veritasgraph studio_api veritasgraph_mcp
 
+      - name: Smallmodel Import Guard
+        run: ./scripts/ci/check_no_smallmodel_import.sh
+
       - name: Tests
         run: >
           python -m pytest studio_api/tests tests -q

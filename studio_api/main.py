@@ -27,6 +27,7 @@ from studio_api.routes.evaluation import evaluation_router
 from studio_api.routes.finetune import finetune_router
 from studio_api.routes.graphrag import graphrag_router
 from studio_api.routes.knowledge import knowledge_router
+from studio_api.routes.medical import medical_router
 from studio_api.routes.mcp import mcp_router
 from studio_api.routes.models import models_router
 from studio_api.routes.ontology import ontology_router
@@ -35,6 +36,7 @@ from studio_api.routes.resources import resource_routers
 from studio_api.routes.structured import structured_router
 from studio_api.routes.tools import tools_router
 from studio_api.routes.workspace import workspace_router
+from studio_api.routes.workflows import approvals_router, traces_router, workflows_router
 from studio_api.security import authorize, check_config
 from veritasgraph import compile as compiler
 
@@ -133,6 +135,10 @@ app.include_router(graphrag_router, dependencies=_protected)
 app.include_router(ontology_router, dependencies=_protected)
 app.include_router(mcp_router, dependencies=_protected)
 app.include_router(structured_router, dependencies=_protected)
+app.include_router(medical_router, dependencies=_protected)
+app.include_router(workflows_router, dependencies=_protected)
+app.include_router(approvals_router, dependencies=_protected)
+app.include_router(traces_router, dependencies=_protected)
 
 
 @app.get("/health", tags=["meta"])
