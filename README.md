@@ -48,6 +48,9 @@
 | 🔑 **Auth & roles** | Bearer tokens with `viewer` / `editor` / `admin` roles, an SSRF allowlist for HTTP tools, and a CORS allowlist. |
 | 🔌 **MCP modes** | `read` / `write` / `admin` tool tiers, plus new tools: answerability check, ontology, term search, answer receipts and structured data. |
 | 🗄️ **Structured data layer** | Connect read-only to Postgres, MySQL, SQLite, DuckDB, ClickHouse, Trino, Hive, Snowflake or Databricks. Govern a semantic layer and ask questions answered by SQL. |
+| 🧩 **Structured model-output helpers** | Protocol-level parsing normalizes `<think>` reasoning, embedded `<tool_call>` blocks, explicit OpenAI tool calls and streaming deltas without importing any third-party model library as a runtime dependency. |
+| 🏥 **Medical Safety Studio** | A dedicated Studio section catalogs and runs governed healthcare scenario suites across clinical care, coding, medication safety, trials, imaging, population health, privacy and operations. |
+| 📊 **RAG overflow analysis** | Adds reproducible HotpotQA context-overflow analysis, raw answer/judge artifacts and GraphRAG dense/VeritasGraph seed metrics for RAG regression review. |
 | 🧰 **`veritasgraph` CLI** | `serve`, `mcp`, `migrate`, `compile`, `export`, `import --dry-run`, `structured …`. |
 | 🐳 **Docker** | `docker compose up` for Studio + Ollama, an on-prem stack with pgvector, and a hardened MCP container. |
 
@@ -261,9 +264,7 @@ See [`.env.structured.example`](.env.structured.example) for every setting, and 
 
 **Studio** is a local Agent Build Workspace (FastAPI + a single-page UI at `/studio`). You build a knowledge graph from your own documents, govern its vocabulary, and wire it into agents alongside tools, memory, data logging, guardrails and headroom-style context budgeting. You then chat with those agents and watch every stage of the orchestration pipeline.
 
-> **[🎮 Try the Studio live](https://bibinprathap.github.io/VeritasGraph/studio/)** — a stable URL that always redirects to the currently running Studio tunnel.
-
-![VeritasGraph Studio](assets/veritasgraph-studio.png)
+> **[🎮 Try the Studio live](https://bibinprathap.github.io/VeritasGraph/studio/)** — a stable URL that redirects to the currently running Studio tunnel.
 
 | Section | What you can do |
 |---------|-----------------|
@@ -271,7 +272,8 @@ See [`.env.structured.example`](.env.structured.example) for every setting, and 
 | **Ontology** | Propose and certify types, predicates and glossary terms, run compile, and accept or reject suggestions. |
 | **Agents** | Create agents with a local model, instructions, capability toggles (Knowledge Graph, Tools, Memory, Guardrails, Data log) and a headroom token budget. |
 | **Tools / Knowledge / Guardrails / Memory / Data** | Manage inventories: real HTTP tools (method, auth header, custom headers), MCP bridge connectors, PII and policy guardrails. |
-| **Playground** | Chat with an agent live and inspect the per-turn pipeline trace, reasoning path and citations. |
+| **Playground** | Chat with an agent live, inspect the per-turn pipeline trace, reasoning path and citations, and receive normalized `reasoning_content` and `tool_calls` output. |
+| **Medical Safety** | Browse the 100-scenario healthcare catalog and run executable pytest suites for clinical, coding, medication, trial, imaging, population-health, privacy and operations scenarios. |
 | **Evaluation / Fine-tune** | Run evaluation suites with pass-rate trends, and queue and monitor fine-tune jobs. |
 
 **Orchestration pipeline (per turn):** Guardrails → Memory → Knowledge Graph → Headroom budget → Tools → Data log, with every step visible in the trace.
@@ -323,7 +325,7 @@ VeritasGraph ships a [Model Context Protocol](https://modelcontextprotocol.io/) 
 | VS Code / Cursor | Use the install badges at the top of this page |
 | From a clone | `VERITASGRAPH_MCP_MODE=read python -m veritasgraph_mcp` |
 
-The server also offers three prompts (`grounded_answer`, `verify_claim`, `explore_entity`), tool annotations (read-only / destructive hints) and structured output for `check_answerable` and `query`.
+The server also offers three prompts (`grounded_answer`, `verify_claim`, `explore_entity`), tool annotations (read-only / destructive hints), and structured output for `check_answerable` and `query`.
 
 | Mode | Tools exposed (all prefixed `veritasgraph_`) |
 |------|-----------------------------------------------|
@@ -428,7 +430,7 @@ The `import` command accepts `--format` values `auto`, `graphify`, `understand_a
 | `VERITASGRAPH_PII_POLICY` | `tag` | `off`, `tag`, `redact_before_extract` or `reject`. |
 | `VERITASGRAPH_PII_REVEAL_ROLE` | `editor` | Lowest role that sees unredacted PII. |
 | `VERITASGRAPH_COMPILE_INTERVAL` | `0` | Seconds between background compile runs (`0` = off). |
-| `VERITASGRAPH_TERM_MIN_DEGREE` | `3` | Minimum connections before a term is suggested. |
+| `VERITASGRAPH_TERM_MIN_DEGREE
 | `VERITASGRAPH_SNAPSHOT_KEEP` | `20` | Snapshots retained. |
 | `STUDIO_GRAPH_CHUNK_SIZE` | — | Ingest chunk size. |
 | `VG_STRUCTURED_DSN`, `VG_SECRET_KEY`, `VG_LLM_*`, `VG_EMBED_*`, `VG_STRUCTURED_*`, `VG_ASK_*` | — | Structured data layer; see [`.env.structured.example`](.env.structured.example). |
@@ -518,9 +520,29 @@ pip install -e ".[studio,dev]"
 ruff check veritasgraph studio_api veritasgraph_mcp
 STUDIO_AUTH=off timeout 600 python -m pytest studio_api/tests tests -m "not ollama" -q \
   --ignore=studio_api/tests/test_e2e_playwright.py
+
+# Medical scenario suites (S001-S060 currently executable)
+STUDIO_AUTH=off python -m pytest \
+  studio_api/tests/test_medical_safety_first20.py \
+  studio_api/tests/test_medical_safety_21_40.py \
+  studio_api/tests/test_medical_safety_41_60.py -q
+
+# Browser 100-case Studio UI suite
+cd tests/studio-e2e
+STUDIO_URL=http://127.0.0.1:8210/studio npm run test:100
 ```
 
-CI runs ruff and pytest on Python 3.10 and 3.12. Browser end-to-end tests live in [`tests/studio-e2e`](tests/studio-e2e) (see [`VERITASGRAPH_PLAYWRIGHT_INTEGRATION_TESTS.md`](VERITASGRAPH_PLAYWRIGHT_INTEGRATION_TESTS.md)). Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+CI runs ruff and pytest on Python 3.10 and 3.12. Browser end-to-end tests live in [`tests/studio-e2e`](tests/studio-e2e), including the 100-case Studio suite and feature/approval/trace integration specs.
+
+See:
+- [`VERITASGRAPH_PLAYWRIGHT_INTEGRATION_TESTS.md`](VERITASGRAPH_PLAYWRIGHT_INTEGRATION_TESTS.md)
+- [`STUDIO_100_PLAYWRIGHT_TESTS.md`](tests/studio-e2e/STUDIO_100_PLAYWRIGHT_TESTS.md)
+- [`MEDICAL_APP_TEST_SCENARIOS_100.md`](MEDICAL_APP_TEST_SCENARIOS_100.md)
+- [`VERITASGRAPH_SMALLMODEL_CODE_COPY_PLAN.md`](VERITASGRAPH_SMALLMODEL_CODE_COPY_PLAN.md)
+- [`NEXTJS_STUDIO_CONVERSION_PLAN.md`](NEXTJS_STUDIO_CONVERSION_PLAN.md)
+- [`MASTRA_VERITAS_STUDIO_INTEGRATION_PLAN.md`](MASTRA_VERITAS_STUDIO_INTEGRATION_PLAN.md)
+
+Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -650,11 +672,7 @@ The package also includes an interactive PyVis graph explorer. It shows a query-
 | Feature | Vector RAG | PageIndex | **VeritasGraph** |
 |---------|:----------:|:---------:|:----------------:|
 | **Retrieval type** | Similarity | Tree search | 🏆 Tree + graph reasoning |
-| **Attribution** | ❌ Low | ⚠️ Medium | ✅ **Verified citations + receipts** |
-| **Abstains when evidence is missing** | ❌ | ❌ | ✅ |
-| **Governed vocabulary (ontology)** | ❌ | ❌ | ✅ |
-| **Tamper-evident audit** | ❌ | ❌ | ✅ |
-| **Multi-hop reasoning** | ❌ | ❌ | ✅ |
+| **Attribution** | ❌ Low | ⚠️ Medium | ✅ **
 | **Structured data (SQL) under the same governance** | ❌ | ❌ | ✅ |
 | **MCP server for IDE agents** | ⚠️ Varies | ❌ | ✅ |
 | **100% local/private** | ⚠️ Varies | ❌ Cloud | ✅ **On-premise** |
