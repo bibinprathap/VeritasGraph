@@ -464,6 +464,12 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 
 ## 🐳 Deployment
 
+[![Watch: VeritasGraph DevOps — From Home Lab to Cloud](https://img.youtube.com/vi/QimG5mUrbdA/maxresdefault.jpg)](https://youtu.be/QimG5mUrbdA?si=ltDbj1K4nZeFIOea)
+
+Follow the [VeritasGraph DevOps guide](https://github.com/bibinprathap/VeritasGraph/blob/restored-main/devops.md) for the home-lab, Docker, SSH, backup, cloud, and Kubernetes walkthrough.
+
+Which follow-up would help you most: Docker troubleshooting, Kubernetes storage, or private Ollama connectivity?
+
 | Target | How |
 |--------|-----|
 | **Docker Compose (Studio + Ollama)** | `STUDIO_API_TOKENS="$(openssl rand -hex 24):admin" docker compose up` (Studio on `127.0.0.1:8200`). |
