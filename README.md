@@ -11,6 +11,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/bibinprathap/VeritasGraph?style=social)](https://github.com/bibinprathap/VeritasGraph)
 [![MCPVault: claimed](https://mcpvault.io/badge/veritasgraph.svg)](https://mcpvault.io/servers/veritasgraph/health?utm_source=external_badge&utm_medium=referral&utm_campaign=mcp_health_report)
 [![M8ven Score](https://m8ven.ai/badge/mcp/bibinprathap/veritasgraph)](https://m8ven.ai/mcp/bibinprathap/veritasgraph?s=readme)
+[![Veritas Graph on AI Agents Listing](https://aiagentslisting.com/veritas-graph/badge.svg?claim=f4c079338774177686d7adfcd8ec76be)](https://aiagentslisting.com/mcp/veritas-graph)
 [![PyPI: veritasgraph-mcp](https://img.shields.io/pypi/v/veritasgraph-mcp?label=veritasgraph-mcp)](https://pypi.org/project/veritasgraph-mcp/)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.bibinprathap%2Fveritasgraph-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.bibinprathap/veritasgraph)
 
