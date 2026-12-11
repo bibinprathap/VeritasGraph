@@ -478,6 +478,7 @@ Which follow-up would help you most: Docker troubleshooting, Kubernetes storage,
 | **On-prem stack** | [`deploy/docker-compose.onprem.yml`](deploy/docker-compose.onprem.yml): pgvector semantic store, Studio via `veritasgraph serve`, `ollama` / `vllm` profiles and a `test-engines` profile with sample databases. |
 | **Public demo link** | [`scripts/start-studio-with-tunnel.sh`](scripts/start-studio-with-tunnel.sh): Studio behind a Cloudflare tunnel, reusing the admin token in `.studio-api-token`. [`scripts/install-studio-service.sh`](scripts/install-studio-service.sh) installs it as a service. |
 | **Azure (serverless MCP)** | See the [Azure production use case](#-mcp-server). |
+| **Floo (hosted Studio + managed Postgres)** | [`deploy/floo.md`](deploy/floo.md): Studio on Floo hosting, structured layer on Floo managed Postgres via `VG_STRUCTURED_DSN`, model endpoint stays external. |
 
 <details>
 <summary><b>Share with your team (free)</b></summary>
