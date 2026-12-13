@@ -141,7 +141,22 @@ resolve_push_remote() {
     echo ""
 }
 
+can_push_remote() {
+    local remote_url="$1"
+    [ -n "$remote_url" ] || return 1
+
+    # Avoid hanging for credentials when running under systemd.
+    if GIT_TERMINAL_PROMPT=0 git ls-remote "$remote_url" -h "refs/heads/${GITHUB_BRANCH}" >/dev/null 2>&1; then
+        return 0
+    fi
+    return 1
+}
+
 PUSH_REMOTE="$(resolve_push_remote)"
+if [ -n "$PUSH_REMOTE" ] && ! can_push_remote "$PUSH_REMOTE"; then
+    warn "Push remote is configured but authentication failed (non-interactive). Set GITHUB_TOKEN or run gh auth login for ${GITHUB_REPO}."
+    PUSH_REMOTE=""
+fi
 
 APP_PID=""
 TUNNEL_PID=""
@@ -256,7 +271,7 @@ HTMLEOF
     fi
     git pull origin "$GITHUB_BRANCH" --rebase --autostash || warn "Initial rebase onto origin/${GITHUB_BRANCH} reported an issue; will retry on push if needed."
 
-    git add "$REDIRECT_FILE_PATH"
+    git add -f "$REDIRECT_FILE_PATH"
     if git diff --cached --quiet; then
         log "No change in studio redirect URL, skipping commit."
         return 0
@@ -337,24 +352,26 @@ main() {
     fi
 
     log "Starting Cloudflare tunnel..."
-    local URL_FOUND=false
+    local LAST_PUBLISHED_URL=""
     while IFS= read -r line; do
         # Strip ANSI escape codes cloudflared injects
         local clean_line
         clean_line=$(printf '%s' "$line" | sed 's/\x1b\[[0-9;]*[mGKHFJl]//g')
         echo "$clean_line" >> "$LOG_FILE"
 
-        if [ "$URL_FOUND" = false ] && echo "$clean_line" | grep -q "trycloudflare.com"; then
+        if echo "$clean_line" | grep -q "trycloudflare.com"; then
             local TUNNEL_URL
             # Ignore API endpoint noise and capture only real quick tunnel hostnames.
             TUNNEL_URL=$(echo "$clean_line" | grep -oP 'https://[a-zA-Z0-9]+-[a-zA-Z0-9-]+\.trycloudflare\.com' | head -1 || true)
             if [ -n "$TUNNEL_URL" ]; then
-                URL_FOUND=true
-                log "✅ Tunnel URL: $TUNNEL_URL"
-                if update_github_redirect "$TUNNEL_URL"; then
-                    log "🌐 Studio is live. Press Ctrl+C to stop."
-                else
-                    error "GitHub Pages update failed — check token permissions and git config"
+                if [ "$TUNNEL_URL" != "$LAST_PUBLISHED_URL" ]; then
+                    LAST_PUBLISHED_URL="$TUNNEL_URL"
+                    log "✅ Tunnel URL: $TUNNEL_URL"
+                    if update_github_redirect "$TUNNEL_URL"; then
+                        log "🌐 Studio is live. Press Ctrl+C to stop."
+                    else
+                        error "GitHub Pages update failed — check token permissions and git config"
+                    fi
                 fi
             fi
         fi
