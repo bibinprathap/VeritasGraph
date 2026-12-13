@@ -124,6 +124,10 @@ python3 demos/agent-studio/sample_pipeline.py --model qwen3:latest
 
 ## 🏗️ Architecture
 
+<p align="center">
+  <img src="bibinprathap-veritasgraph-diagram.png" alt="VeritasGraph system architecture diagram" width="100%">
+</p>
+
 ```mermaid
 flowchart LR
     subgraph Ingest
