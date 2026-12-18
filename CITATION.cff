@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use VeritasGraph in research or software, please cite it."
+title: "VeritasGraph"
+type: software
+authors:
+  - family-names: Prathap
+    given-names: Bibin
+repository-code: "https://github.com/bibinprathap/VeritasGraph"
+url: "https://github.com/bibinprathap/VeritasGraph"
+license: MIT
+keywords:
+  - GraphRAG
+  - knowledge graph
+  - provenance
+  - citations
+  - MCP
+  - on-premise AI
+abstract: >-
+  VeritasGraph is an open-source, governed, on-premise GraphRAG and agent framework
+  that combines knowledge-graph retrieval, ontology governance, source attribution,
+  explicit abstention, and auditability.

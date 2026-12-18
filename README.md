@@ -1,6 +1,6 @@
 # VeritasGraph — The Governed, On-Prem GraphRAG & Agent Framework
 
-**A knowledge graph your agents can trust: every answer cites its sources, the vocabulary is governed by a certified ontology, and the system says "I don't know" instead of guessing. Runs 100% locally.**
+**Build a knowledge graph, inspect source passages and configure when to withhold answers. Local operation depends on the configured models and services.**
 
 <img src="https://github.com/bibinprathap/VeritasGraph/blob/restored-main/VeritasGraph.jpeg?raw=true" alt="VeritasGraph Logo" width="140">
 
@@ -10,19 +10,18 @@
 [![CI](https://github.com/bibinprathap/VeritasGraph/actions/workflows/ci.yml/badge.svg)](https://github.com/bibinprathap/VeritasGraph/actions)
 [![GitHub Stars](https://img.shields.io/github/stars/bibinprathap/VeritasGraph?style=social)](https://github.com/bibinprathap/VeritasGraph)
 [![MCPVault: claimed](https://mcpvault.io/badge/veritasgraph.svg)](https://mcpvault.io/servers/veritasgraph/health?utm_source=external_badge&utm_medium=referral&utm_campaign=mcp_health_report)
-[![M8ven Score](https://m8ven.ai/badge/mcp/bibinprathap/veritasgraph)](https://m8ven.ai/mcp/bibinprathap/veritasgraph?s=readme)
 [![Veritas Graph on AI Agents Listing](https://aiagentslisting.com/veritas-graph/badge.svg?claim=f4c079338774177686d7adfcd8ec76be)](https://aiagentslisting.com/mcp/veritas-graph)
 [![PyPI: veritasgraph-mcp](https://img.shields.io/pypi/v/veritasgraph-mcp?label=veritasgraph-mcp)](https://pypi.org/project/veritasgraph-mcp/)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.bibinprathap%2Fveritasgraph-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.bibinprathap/veritasgraph)
 
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_MCP_server-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=veritasgraph&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22veritasgraph-mcp%22%5D%7D)
-[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_MCP_server-24bfa5?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=veritasgraph&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22veritasgraph-mcp%22%5D%7D&quality=insiders)
+[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_MCP_server-24bfa5?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=veritasgraph&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22ver
 [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=veritasgraph&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJ2ZXJpdGFzZ3JhcGgtbWNwIl19)
 [![Claude Desktop extension](https://img.shields.io/badge/Claude_Desktop-Download_.mcpb-D97757)](https://github.com/bibinprathap/VeritasGraph/releases/latest)
 
-> **🎯 Traditional RAG guesses based on similarity. VeritasGraph reasons based on structure — and refuses to answer when the evidence isn't there.**
+Research guides: [Quickstart](docs/joss/quickstart.md), [Benchmark preparation](docs/joss/data.md), [Reproduction](docs/joss/reproduction.md), [Applications](docs/joss/applications.md) and [Limitations](docs/joss/limitations.md).
 
-🌐 [Live site](https://veritasgraph.netlify.app/) · 🎮 [Try the Studio live](https://bibinprathap.github.io/VeritasGraph/studio/) · ⭐ [Star](https://github.com/bibinprathap/VeritasGraph) · 🍴 [Fork](https://github.com/bibinprathap/VeritasGraph/fork) · 💬 [Discuss](https://github.com/bibinprathap/VeritasGraph/discussions) · 🐛 [Report a bug](https://github.com/bibinprathap/VeritasGraph/issues)
+🌐 [Live site](https://veritasgraph.netlify.app/) · 🎮 [Try the Studio live](https
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=MDo1Mk8R5Wo"><img src="https://img.youtube.com/vi/MDo1Mk8R5Wo/maxresdefault.jpg" alt="Building Auditable Deep-Research Agents — Live at MBZUAI" width="48%"></a>
@@ -41,7 +40,7 @@
 | 🧭 **Ontology & business glossary** | Entity types, predicates (with domain/range) and glossary terms move through `proposed → certified → deprecated`. Certified vocabulary steers extraction. |
 | ⚙️ **Ontology compiler** | `compile` normalizes types and predicates, finds duplicate entities, suggests new terms, checks domain/range rules and flags orphans. It only changes the graph when a mapping is unambiguous; everything else becomes a reviewable suggestion. |
 | 🛡️ **Governed answers** | `mode="governed"` answers only when certified terms cover the question, and withholds answers whose citations don't match retrieved sources. |
-| 🧾 **Answer receipts** | Every answer gets an `answer_id`. You can replay it later with its question, mode, citations, grounding and feedback. |
+| 🧾 **Answer receipts** | With a backing store, use `answer_id` to inspect a recorded response, including its mode and grounding information. |
 | 🚫 **Strict citations & abstention** | Each response carries `grounded`, `unknown_citations` and `abstained`. If no entity matches, it says so instead of guessing. |
 | 💾 **Shared SQLite store** | Studio, the MCP server and the CLI share one transactional store. Legacy JSON graphs are migrated on first start. |
 | 🔐 **Governance** | A SHA-256 hash-chained audit log with a verify endpoint, snapshots and restore (the graph is snapshotted automatically before it is cleared), and entity merge. |
@@ -73,18 +72,26 @@
 12. [Examples & ecosystem](#-examples--ecosystem)
 13. [Vision RAG Python package (PyPI)](#-vision-rag-python-package-pypi)
 14. [Why VeritasGraph?](#why-veritasgraph)
-15. [Acknowledgments, awards & citation](#-acknowledgments)
+15. [Acknowledgments](#-acknowledgments) and [software citation](#software-citation)
 
 ---
 
 ## 🚀 Quick start
 
+> **Choose the distribution you need**
+>
+> - **This repository's GraphRAG, Studio, CLI and governance stack:** clone the repository and install `pip install -e ".[studio]"`.
+> - **IDE/MCP integration:** install `uvx veritasgraph-mcp` or `pip install veritasgraph-mcp`.
+> - **Vision RAG library:** `pip install veritasgraph` is an independently maintained package. It shares the author and repository, but has a separate API and command line; use a separate virtual environment when installing it alongside this repository.
+
 ### Option A — Local (Python + Ollama)
 
 ```bash
 git clone https://github.com/bibinprathap/VeritasGraph.git && cd VeritasGraph
-pip install -e ".[studio]"                  # Studio + the `veritasgraph` CLI
-ollama serve & ollama pull qwen3:latest     # any local chat model
+python -m venv .venv && source .venv/bin/activate
+python -m pip install -U pip
+python -m pip install -e ".[studio]"      # Studio + the `veritasgraph` CLI
+ollama serve & ollama pull qwen3:latest   # any local chat model
 
 export STUDIO_API_TOKENS="$(openssl rand -hex 24):admin"   # auth is on by default
 echo "${STUDIO_API_TOKENS%%:*}"                            # the token to paste into the UI
@@ -171,7 +178,7 @@ Studio, MCP and the CLI are thin layers over the same engine and store. A graph 
 
 ### Attribution, citations and abstention
 
-- **Attribution is a data model, not a prompt.** Provenance is stored at write time: every entity and relation keeps the chunk it came from (`doc_xxx#n`, or `imp_xxx#n` for imported graphs). This prevents hallucinated citations at read time.
+- **Attribution is a data model, not a prompt.** Source identifiers such as `doc_xxx#n` link extracted facts to chunks. Checking identifiers can flag unknown references but cannot establish that a passage supports a claim.
 - **Deterministic retrieval.** Graph traversal is reproducible, which separates the factual evidence trace from stochastic LLM generation.
 - **Strict citation check.** Citations in the answer are compared with the sources that were actually retrieved. Mismatches are reported in `unknown_citations` and set `grounded: false`.
 - **Explicit abstention.** If no entity matches the question, or governed mode can't ground the answer, the response sets `abstained: true` instead of guessing.
@@ -347,7 +354,7 @@ See [`veritasgraph_mcp/README.md`](veritasgraph_mcp/README.md) for every client'
 
 **Real-world deployment:** the VeritasGraph MCP server runs on Azure Functions with Azure AI Foundry. It delivers GraphRAG-powered clinical decision support with verifiable citations and a compliance-ready architecture.
 
-**The challenge:** 90% of Azure AI demos work. Most never ship. The gap isn't the model; it's architecture, security, state management and compliance.
+**The challenge:** Moving from a demo to production requires decisions about architecture, security, state management and compliance.
 
 **The solution:** VeritasGraph is deployed as a remote MCP server that Azure AI Foundry agents call to answer clinical questions with:
 
@@ -435,7 +442,7 @@ The `import` command accepts `--format` values `auto`, `graphify`, `understand_a
 | `VERITASGRAPH_PII_POLICY` | `tag` | `off`, `tag`, `redact_before_extract` or `reject`. |
 | `VERITASGRAPH_PII_REVEAL_ROLE` | `editor` | Lowest role that sees unredacted PII. |
 | `VERITASGRAPH_COMPILE_INTERVAL` | `0` | Seconds between background compile runs (`0` = off). |
-| `VERITASGRAPH_TERM_MIN_DEGREE
+| `VERITASGRAPH_TERM_MIN_DEGREE` | `3` | Minimum entity degree for ontology term suggestions. |
 | `VERITASGRAPH_SNAPSHOT_KEEP` | `20` | Snapshots retained. |
 | `STUDIO_GRAPH_CHUNK_SIZE` | — | Ingest chunk size. |
 | `VG_STRUCTURED_DSN`, `VG_SECRET_KEY`, `VG_LLM_*`, `VG_EMBED_*`, `VG_STRUCTURED_*`, `VG_ASK_*` | — | Structured data layer; see [`.env.structured.example`](.env.structured.example). |
@@ -593,19 +600,9 @@ pip install veritas-reason && veritasreason-policy-demo
 
 The rules live in [rules/sod_policy.yaml](rules/sod_policy.yaml) and the SQL → triple mapping in [ingest_structured.py](graphrag-ollama-config/ingest_structured.py). See [veritas-reason/plan.md](veritas-reason/plan.md) for a walkthrough.
 
-### Built with VeritasGraph
+### Research applications
 
-[![Built with VeritasGraph](https://img.shields.io/badge/Powered%20by-VeritasGraph-blue)](https://github.com/bibinprathap/VeritasGraph)
-
-- [MeAkash77 / VeritasGraph-Enterprise-GraphRAG-Verifiable-AI-Platform](https://github.com/MeAkash77/VeritasGraph-Enterprise-GraphRAG-Verifiable-AI-Platform) — enterprise GraphRAG adapter and verifiable AI platform patterns.
-- [PTP063 / veritas-graph](https://github.com/PTP063/veritas-graph) — derivative project and live deployment.
-- [RahulSagar2005 / multi-hop-rag](https://github.com/RahulSagar2005/multi-hop-rag) — multi-hop retrieval and reasoning workflows.
-- [lukehungngo / agentwall](https://github.com/lukehungngo/agentwall) — agent security and governance-oriented reasoning flows.
-- [gajanan229 / Fact-checker-Agent](https://github.com/gajanan229/Fact-checker-Agent) — evidence-focused fact-checking.
-- [Minh-Tam-Solution / EndiorBot](https://github.com/Minh-Tam-Solution/EndiorBot) — enterprise chatbot built around graph-backed reasoning.
-- [NistorDorinGabriel / Proiect_Licenta](https://github.com/NistorDorinGabriel/Proiect_Licenta) — academic thesis extending VeritasGraph-inspired graph reasoning.
-
-> Building with VeritasGraph? Open a PR with a short repo description to be featured here.
+To document research use, submit a [consented application record](docs/joss/applications.md) with a dated public artifact. Demos and repository links alone do not establish adoption.
 
 ### 📚 Guides & talks
 
@@ -680,18 +677,7 @@ The package also includes an interactive PyVis graph explorer. It shows a query-
 
 ## Why VeritasGraph?
 
-| Feature | Vector RAG | PageIndex | **VeritasGraph** |
-|---------|:----------:|:---------:|:----------------:|
-| **Retrieval type** | Similarity | Tree search | 🏆 Tree + graph reasoning |
-| **Attribution** | ❌ Low | ⚠️ Medium | ✅ **
-| **Structured data (SQL) under the same governance** | ❌ | ❌ | ✅ |
-| **MCP server for IDE agents** | ⚠️ Varies | ❌ | ✅ |
-| **100% local/private** | ⚠️ Varies | ❌ Cloud | ✅ **On-premise** |
-| **Open source** | ⚠️ Varies | ❌ Proprietary | ✅ **MIT license** |
-
-<p align="center">
-  <img src="assets/veritasgraph-comparison.svg" alt="Traditional RAG vs VeritasGraph comparison" width="100%">
-</p>
+Passage similarity can suffice for a direct lookup. Consider graph traversal when a question connects several entities and you need to inspect the source of each relationship. Extraction adds indexing work and can introduce errors. See [limitations](docs/joss/limitations.md) before interpreting citation checks or comparing systems.
 
 **Who is it for?** Engineers building enterprise search, compliance assistants, research copilots, scientific literature explorers and agent memory systems: anywhere "the answer" depends on how facts *connect*, and where a wrong answer costs more than no answer.
 
@@ -701,18 +687,9 @@ The package also includes an interactive PyVis graph explorer. It shows a query-
 
 Builds on the foundational work of **HopRAG**, **Microsoft GraphRAG**, **LangChain & LlamaIndex**, and **Neo4j**.
 
-## 🏆 Awards & Citation
+## Software citation
 
-Presented at the **International Conference on Applied Science and Future Technology (ICASF 2025)** — [📄 Appreciation Certificate](ICASF%202025%20-%20Appreciation%20Certificate.pdf).
-
-```bibtex
-@article{VeritasGraph2025,
-  title={VeritasGraph: A Sovereign GraphRAG Framework for Enterprise-Grade AI with Verifiable Attribution},
-  author={Bibin Prathap},
-  journal={International Conference on Applied Science and Future Technology (ICASF)},
-  year={2025}
-}
-```
+Use [CITATION.cff](CITATION.cff) for the software and specify the [release](https://github.com/bibinprathap/VeritasGraph/releases) or commit used. The [JOSS manuscript](paper/joss/paper.md) is a draft, not a publication record. Cite related publications separately using verified publisher metadata.
 
 ## Star History
 

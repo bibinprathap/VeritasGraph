@@ -1,5 +1,7 @@
 # MedKG-Signal Reference Implementation - Evaluation Results
 
+> Archived results, not valid estimates for the revised paper. See [the corrected analysis](REPRODUCE.md). Do not use the historical APACHE ratio, site count, explanation scores or external-validation claims.
+
 **Project:** MedKG-Signal: Knowledge Graph-Augmented Multimodal Medical AI  
 **Conference:** IEEE ICSPIS 2026  
 **Track:** Signal Processing for Medical Applications  

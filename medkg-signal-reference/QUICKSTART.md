@@ -1,5 +1,7 @@
 # MedKG-Signal Reference Implementation - Quick Start
 
+> Historical demo only. For the revised paper use [the observed-outcome workflow](REPRODUCE.md). The shell entry point now defaults to that workflow; use `--legacy-demo` only for synthetic demonstrations.
+
 This is the complete reference implementation for the ICSPIS 2026 paper: **"MedKG-Signal: Knowledge Graph-Augmented Multimodal Medical AI for Interpretable Clinical Risk Prediction"**.
 
 ## 🎯 What's Included

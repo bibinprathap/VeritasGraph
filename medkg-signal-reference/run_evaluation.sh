@@ -1,8 +1,15 @@
 #!/bin/bash
-# Complete Evaluation Pipeline for MedKG-Signal
-# Runs all experiments and generates results for ICSPIS 2026 paper
+# Default: observed outcomes only. Legacy simulations require explicit opt-in.
 
 set -e  # Exit on error
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+if [[ ${1:-} != --legacy-demo ]]; then
+    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+    python=python3
+    if [[ -x .venv/bin/python ]]; then python=.venv/bin/python; fi
+    exec "$python" -B eval/revision.py "$@"
+fi
 
 echo "========================================="
 echo "MedKG-Signal Evaluation Pipeline"

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict, List, Optional, Protocol, Sequence
 
-from .contract import Answer, Citation, empty_subgraph, validate_answer
+from .contract import Answer, Citation, empty_subgraph, evidence, validate_answer
 from .llm import ChatFn, ollama_chat
 
 
@@ -66,9 +66,11 @@ def naive_rag(
     """Top-k vector retrieval over TextUnits, answered by the shared LLM."""
     chunks = list(index.search(question, top_k))
     text = chat(model, _naive_prompt(question, chunks), temperature)
-    answer: Answer = {
+    trace = evidence(text, [c.id for c in chunks])
+    answer = {
+        **trace,
         "answer": text,
-        "citations": _chunks_to_citations(chunks),
+        "citations": _chunks_to_citations([c for c in chunks if c.id in trace['cited']]),
         "reasoning_path": [],
         "subgraph": empty_subgraph(),
     }
@@ -88,7 +90,7 @@ def msrag(
     ``search(question)`` is expected to return a dict with at least ``response``
     and ``context`` (the community reports it used). We map those to the uniform
     shape; MSRAG has no fine-grained graph path, so ``reasoning_path`` is empty
-    and ``citations`` point at the community-report ids it surfaced.
+    and reports are retained separately, never credited as original passages.
     """
     result = search(question)
     response = str(result.get("response", ""))
@@ -107,9 +109,12 @@ def msrag(
             }
         )
 
-    answer: Answer = {
+    answer = {
+        **evidence(response, []),
         "answer": response,
-        "citations": citations,
+        "reports": citations,
+        "supports_citations": False,
+        "citations": [],
         "reasoning_path": [],
         "subgraph": empty_subgraph(),
     }

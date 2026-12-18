@@ -1,0 +1,2074 @@
+{
+  "5a713b325542994082a3e6b5": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1164,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a713fb15542994082a3e6f0": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1200,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7143625542994082a3e71e": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1170,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7153d05542994082a3e7dc": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 940,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a721b9055429971e9dc9277": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1245,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a72644b5542997f8278399a": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 844,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7264ed5542990c210a411a": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1456,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a72688c5542997f827839b2": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 907,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a727e1b5542991f9a20c497": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1529,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a72908f5542994cef4bc33b": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 855,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a72b8de5542994cef4bc3df": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1223,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a72b9155542992359bc3187": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 989,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a72e4375542992359bc31bf": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 979,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a72f74a55429901807daf59": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1056,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a73250a5542991f9a20c643": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1114,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7329a15542991f9a20c65f": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 969,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7331de5542994cef4bc4a8": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1090,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a736f7c5542991f29ee2e18": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1089,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7385c45542992d56e7e359": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1012,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a738b855542992d56e7e363": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1440,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a739d8c55429905862fe073": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1214,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a73b55855429978a71e9086": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1329,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a74325055429979e28828b3": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1023,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a74670855429929fddd840d": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 896,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a74e6e855429974ef308c8e": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 763,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a74f8bd5542993748c8976a": {
+    "after": 0.0,
+    "before": 0.0,
+    "input_tokens": 986,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7557d75542992d0ec05f68": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1389,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a75e33855429976ec32bc74": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1156,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a75e62f5542992d0ec06013": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1181,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a75eb125542994ccc918659": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1658,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7615fb5542992db9473727": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1090,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7624b85542992db947372c": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1066,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a762f4755429976ec32bd44": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1447,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a76a0005542993569682c64": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1256,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7723ce55429966f1a36c9f": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 896,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7796e05542992a6e59df0f": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 964,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a78ae8b5542990784727730": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 991,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a78b386554299148911f949": {
+    "after": 0.0,
+    "before": 0.0,
+    "input_tokens": 1031,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a78e9a2554299148911f995": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1118,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7a112a5542990783324e2b": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 878,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7a11c85542996a35c170b4": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1265,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7a77425542995eb53be83e": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1150,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7a845755429941d65f2684": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1113,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7ae38c5542992d025e6721": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1077,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7af08655429931da12c989": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1016,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7b1023554299042af8f6c2": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1531,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7bb7f2554299042af8f7b6": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1376,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7c220b5542990527d5545c": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 795,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7c8ae855429935c91b5207": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1310,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7ca55b55429907fabeefe0": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1593,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7ce0ce554299452d57ba92": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1210,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7d109855429909bec7692f": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 828,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7d2b2b5542995ed0d1661b": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 965,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7d93945542990b8f5039b8": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1292,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7daad55542995f4f4022b7": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1005,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7e05ba5542995f4f402392": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1097,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7e1b7155429965cec5ea6c": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 973,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7e42df5542994959419954": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1264,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7e618155429949594199b0": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1590,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7f296f55429934daa2fd10": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 953,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7f66f155429969796c1a33": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1395,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7f6eab5542992097ad2f66": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1216,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7f89c75542994857a76775": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1244,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7f962655429969796c1ac8": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1296,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a7fb1e55542995d8a8ddef7": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1023,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8078e95542992bc0c4a72c": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 928,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a80ae105542992bc0c4a7a2": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 810,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a80aeef5542992097ad301a": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1108,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a80de9b55429938b6142226": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1103,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a80ecea55429938b6142254": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1415,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a81cf64554299676cceb0ed": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 578,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a81d0515542990a1d231ed4": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 916,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a81d59a55429903bc27b9d6": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1061,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8208ee5542990a1d231f1e": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1297,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8242c155429940e5e1a81d": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 928,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8257fa55429940e5e1a866": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1410,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a82f05255429966c78a6aa2": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1170,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a82fe5055429966c78a6ad3": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1427,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8325b35542990548d0b18f": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1020,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a83411655429966c78a6b5d": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1289,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a83cce95542996488c2e4d6": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1037,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a844fd35542990548d0b274": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 975,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8468c95542990548d0b2b1": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 836,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a847e805542993344746140": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1029,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a84995d5542997b5ce3fee4": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1070,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a84afdc5542991dd0999d81": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1028,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a84f06f5542994c784dda92": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1157,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8638945542994775f6072d": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1398,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a86399e5542994775f60733": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 976,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a863ff0554299211dda2ac6": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1190,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8645825542991e771815eb": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1146,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8675b1554299211dda2b44": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1002,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a86769c5542994775f60776": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1027,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8682755542996432c571cf": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1156,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a86ab7755429960ec39b6bf": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1303,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a86ac555542996432c571e4": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1232,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a86d7825542996432c571ec": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1081,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a87106555429960ec39b71f": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 968,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8753d95542994846c1cd63": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 840,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a877dd65542993e715abf79": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1138,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8789115542994846c1cd9a": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1257,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a879fe05542996e4f30888a": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1031,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a87c13f5542996e4f30890c": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 889,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8810485542997e5c09a590": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1233,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8838885542994846c1ce39": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1160,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8843cd5542994846c1ce75": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1265,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a887bc0554299206df2b2b6": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1033,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a88b3b4554299206df2b336": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1396,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a88f0d455429946c8d6e8dc": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 891,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a89e95c5542992e4fca8474": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 730,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8a2e465542996c9b8d5e32": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1100,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8a3dd55542995153361360": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 965,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8a40015542996c9b8d5e72": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1193,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8b3de95542997f31a41cc3": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1259,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8bbddf5542997f31a41db2": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 960,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8bf6cf5542995e66a47525": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1316,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8c7ced5542995e66a4761c": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1039,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8c92dd554299653c1aa0c4": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1224,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8d12ca5542994ba4e3dbe2": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1041,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8e3e9b5542995085b37402": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 969,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8e3f2d5542995a26add48f": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1081,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8e5f1f5542995a26add4d6": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1416,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8ed10b5542995085b374a0": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 958,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8ee3a755429917b4a5be02": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 715,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8f15d2554299458435d551": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 973,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8f495c5542997ba9cb3220": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 881,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8f64605542992414482aaa": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1002,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8f92fb55429918e830d271": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1435,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8fae205542997ba9cb32ec": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1149,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a8fb3af5542997ba9cb32ee": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 926,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a9051615542995651fb5136": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 934,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a907d1855429933b8a2052a": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1070,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5a90b4fe55429916514e7525": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1769,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab1d6545542997061209588": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 768,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab2659e554299340b5254b2": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1010,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab28a87554299449642c8ec": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1493,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab2bc6b554299545a2cfa40": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 828,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab2be12554299295394686b": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1453,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab2c6a955429916697740c2": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1156,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab2c6d955429916697740c3": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1028,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab2f4c95542991669774155": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1414,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab2fccb5542991669774176": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1231,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab31864554299233954ff06": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1288,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab3bfd3554299233954ff99": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1401,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab3d1b85542992ade7c6eba": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1086,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab43179554299233955004d": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1022,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab474135542991751b4d77b": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1102,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab48ec25542991779162cdc": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1231,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab48f245542990594ba9c66": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1337,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab5a4555542997d4ad1f19c": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 812,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab5ecd75542992aa134a3e6": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 946,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab6087a554299110f2199be": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1267,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab661ac5542995eadeeffb1": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1093,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab677e2554299110f219a13": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1446,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab6aa4c55429953192ad359": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1330,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab6bf6d55429953192ad372": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1428,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab6cebd55429954757d3378": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1232,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab6e07b55429954757d33a0": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1020,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab71b5c5542991d3222377e": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1061,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab7ee895542995dae37e9f6": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1051,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab7f6d35542993667794070": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 993,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab84c6955429916710eb021": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1271,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab870ee5542990e739ec8f6": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1133,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab87fa255429934fafe6e00": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 823,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab8effd5542991b5579f062": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 995,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab8f53355429916710eb0d1": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1412,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab90d8955429916710eb0f1": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1124,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab916e155429919ba4e23a4": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1220,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab941c2554299743d22ea88": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1012,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab97d0a5542996be202051e": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1443,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab985eb554299131ca42360": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 960,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab9b1fd5542996be202058e": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 917,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab9b7d555429970cfb8eb7a": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1062,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ab9cfe655429970cfb8ebaf": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1261,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5aba7a22554299232ef4a2e7": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1294,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5aba89d555429901930fa816": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1183,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abb61735542993f40c73aef": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1302,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abba17a5542992ccd8e7f60": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1401,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abba8545542993f40c73b72": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1122,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abbda84554299642a094b5b": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1013,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abc030e554299642a094bdc": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1308,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abc0aba55429959677d6a00": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1029,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abc0ac455429959677d6a01": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 881,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abc19705542993a06baf86e": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 934,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abccb235542996583600497": {
+    "after": 0.0,
+    "before": 0.0,
+    "input_tokens": 1275,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abd0553554299700f9d7963": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 918,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abd1529554299114383a1e3": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 948,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abdb9775542993f32c2a01b": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1300,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abdf7055542993f32c2a06c": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 970,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abe19895542991f661060c2": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1001,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abe239355429976d4830a7d": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1334,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abe364e5542993f32c2a08e": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1178,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abe3dc65542993f32c2a0c4": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1037,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abea98d5542990832d3a07d": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1177,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abf11d45542997719eab660": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 921,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abf1ad15542997ec76fd3c2": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1135,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5abfa5fb5542990832d3a183": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1075,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac05c245542992a796dece5": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 940,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac0dcf25542996f0d89cc2c": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1283,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac113e2554299294b21909a": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1170,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac13d5c5542996f0d89cc78": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1022,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac19f405542991316484b5b": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1204,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac1c73e55429964131be28a": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1351,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac23f98554299636651994b": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1417,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac2943a55429921a00aafce": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1026,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac29a835542990b17b1542f": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 927,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac2a35055429967731025ce": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 890,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac300905542996773102682": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 859,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac35a7e554299741d48a257": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1216,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac3a2f35542993915413856": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1616,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac3a76e554299741d48a2be": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1006,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac3ae475542995ef918c1e5": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1068,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac3b8b8554299741d48a301": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1343,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac3d1d9554299204fd21e8a": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 887,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac3d667554299076e296ca5": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1225,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac3d9135542995c82c4ac4c": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 904,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac3e0f7554299194317388b": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 852,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac42c6d5542997ea680ca1a": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1088,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ac54c435542993e66e822d1": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1096,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adbd1d25542994650320bf6": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 971,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adbd70c55429947ff173843": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1080,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adc46665542994650320cc8": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1049,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adcbb815542994ed6169bde": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 998,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adcd5005542994d58a2f6f0": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 933,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adcdf455542994ed6169c11": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 867,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5add11935542994734353827": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1238,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5add673e5542992ae4cec54d": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1230,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5add8f055542990dbb2f7e6d": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1350,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5add97c15542997545bbbd80": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 734,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5addcb215542997dc7907033": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1346,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ade25ed5542997c77aded70": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1366,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adea95055429939a52fe931": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1153,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adef1b35542993a75d263af": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 885,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adf03765542995534e8c72b": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1105,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adf37a95542995ec70e8f97": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1535,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adf3e835542993a75d26442": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 948,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adf41a45542993a75d26456": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 949,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adf88995542993344016cd4": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 917,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adf8a065542992d7e9f9392": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1513,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adf99065542992d7e9f93b0": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1098,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adfa451554299025d62a319": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1370,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adfb992554299603e418391": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1199,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adfc77b554299603e4183ab": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1178,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5adfcc625542992d7e9f93d3": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1221,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae00b9f554299025d62a3c3": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1285,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae0132d55429925eb1afc00": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 994,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae0345855429924de1b705f": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 973,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae04a2755429924de1b7091": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 971,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae083b75542993d6555eb85": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1026,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae0e8c35542997b2ef7d064": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 912,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae129115542990adbacf722": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1251,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae12a4b55429920d52342df": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1122,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae13bf1554299422ee99634": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1301,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae141475542997b2ef7d185": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1495,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae143ed55429920d5234360": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1015,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae1443855429920d5234362": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1293,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae1467a554299422ee99659": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1330,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae14b5c55429920d52343aa": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1466,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae150ab55429901ffe4ae53": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1259,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae1925a554299492dc91b48": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 718,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae1b44c554299234fd042cd": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1057,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae1d1a55542997f29b3c138": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1447,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae1d4e8554299234fd04312": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1174,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae22eae554299495565da30": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1030,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae22f4e5542996483e6492f": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1253,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae237cf5542992decbdcc78": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 844,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae31bbd55429928c42395fc": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 927,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae324775542994393b9e62f": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1028,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae361605542994393b9e69b": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1107,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae361805542992e3233c3c9": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1606,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae364285542991a06ce99b3": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1254,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae382ee5542992e3233c430": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1474,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae389fc5542992f92d8230f": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1261,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae3a3835542990afbd1e19c": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1290,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae3cd685542990afbd1e1de": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1165,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae3dce45542994393b9e783": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 956,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae3fe635542996836b02c07": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 822,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae471fa55429970de88d965": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1376,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae489ab5542995ad6573d62": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1203,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae518655542993aec5ec139": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1046,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae528e655429908b632652c": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1050,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae528ed5542993aec5ec16e": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1279,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae547f85542990ba0bbb254": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1256,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae5669755429960a22e02ec": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1166,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae588cb55429960a22e0300": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 851,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae5cf625542996de7b71a22": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1264,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae5d19155429929b08079bc": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 820,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae64ffd5542992ae0d162ce": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1165,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae67def5542991bbc9760f3": {
+    "after": 0.5,
+    "before": 0.5,
+    "input_tokens": 1255,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae68e0055429908198fa607": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1104,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae6dd745542996d980e7ca0": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 813,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae7257a554299572ea54731": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 827,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae788fa55429952e35ea964": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 789,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae7cb9b5542994a481bbde2": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1190,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae7d0675542994a481bbdf2": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 1209,
+    "retained": 8,
+    "retrieved": 8
+  },
+  "5ae80919554299540e5a56f6": {
+    "after": 1.0,
+    "before": 1.0,
+    "input_tokens": 983,
+    "retained": 8,
+    "retrieved": 8
+  }
+}

@@ -1,0 +1,18 @@
+# Draft review checklist
+
+**Not submission-ready.** The date is a drafting date. The provisional name follows the software metadata; neither author consent nor an affiliation has been established. Do not treat a successful build as approval.
+
+The [workflow](../../.github/workflows/joss-paper.yml) checks the software citation, resolves the [bibliography](paper.bib), counts manuscript words including headings but excluding front matter and generated references, and uploads the JOSS PDF as `joss-draft`. For a generic local preview, run `pandoc --citeproc --fail-if-warnings paper.md -o paper.pdf` from this directory. Inspect the journal artifact separately.
+
+## Outstanding confirmations
+
+- [ ] Confirm substantial software contributions, full author list and order, affiliations, ORCIDs where supplied, corresponding author and GitHub account, permissions and final approval. Replace the draft metadata. Verify contributor credits, funding and sponsor roles, conflicts and the complete AI-use history, including earlier code, documentation and design work. Record actual human review and validation.
+- [ ] Resolve the earlier ICASF reference with the authors and publisher. The previous citation text is not proof of publication. Compare the actual related work, the local enterprise graph manuscript (provenance and attribution) and the local MedKG-Signal manuscript (clinical prediction) against this software paper for shared contributions, text, figures and results. The draft describes implementation and inspection rather than claiming a new method or reusing numerical results. Obtain author sign-off on distinct scope and add verified citations where appropriate; defer if overlap remains unresolved.
+- [ ] Complete [research evidence](../../docs/joss/applications.md) and [independent reproduction](../../docs/joss/limitations.md), link dated fixes and reruns, verify public development history and check the planned [quickstart](../../docs/joss/quickstart.md) and [reproduction guide](../../docs/joss/reproduction.md) from a clean environment.
+- [ ] Inspect the final JOSS PDF for author metadata, reference resolution, links, layout and placeholder removal. Recheck current journal requirements before approval.
+
+## Release review — 2026-12-17 baseline
+
+- [ ] [Software citation](../../CITATION.cff) matches the repository project name, listed author and [MIT license](../../LICENSE). The distribution is named `veritasgraph-mcp`. Resolve [R2](../../docs/joss/limitations.md#reproduction-log) and verify the actual tag, package, release date and contributors. Add version-specific metadata only for the reviewed release and its DOI only after archival. Keep any conference citation separate.
+- [ ] The local third-party notices and [vendored helper provenance](../../veritasgraph/vendor/smallmodel_runtime/PROVENANCE.md) describe adapted runtime helpers but do not establish the upstream revision and redistribution terms. Confirm origins, licenses and required notices. Check that the notices actually ship; the baseline [package list](../../pyproject.toml) does not explicitly list the vendor subpackages or evaluation harness. Inspect and test the final wheel, source distribution and archive separately, including imports, package data and licenses. Exclude private inputs, caches and unrelated artifacts.
+- [ ] The [dataset loaders](../../eval/rag/datasets.py) mention HotpotQA and Behind the Tech. The [miniature fixtures](../../tests/rag/fixtures) are not permission to redistribute full datasets. Verify fixture origins, transcript rights, underlying text, annotations, model terms and derived-output permissions individually. Publish only cleared materials; otherwise document authorized acquisition and checksums or omit them.

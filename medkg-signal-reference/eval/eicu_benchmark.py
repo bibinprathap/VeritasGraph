@@ -3,9 +3,9 @@
 eICU-CRD Demo - MedKG-Signal 5-Model Benchmark
 ================================================
 
-Cross-cohort external validation on the eICU Collaborative Research Database
-Demo (2,492 ICU stays across 208 US hospitals, real in-hospital mortality
-labels). Applies the identical 5-model contract used by
+Historical within-cohort experiment only. Use revision.py for the paper.
+This legacy stay-level split permits repeated patients and includes APACHE
+features. Do not compare its unmatched scores. Applies the 5-model contract used by
 `physionet2012_benchmark.py`, plus reports the APACHE IV baseline for
 the subset of stays where it is available.
 

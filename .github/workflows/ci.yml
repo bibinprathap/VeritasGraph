@@ -11,6 +11,36 @@ permissions:
   contents: read
 
 jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Build and exercise an isolated wheel outside the checkout
+        run: |
+          work=$(mktemp -d)
+          cp -r pyproject.toml LICENSE veritasgraph veritasgraph_mcp studio_api examples/joss "$work/"
+          cd "$work"
+          python -m pip wheel --no-deps . -w dist
+          python -m venv env
+          source env/bin/activate
+          wheel=$(realpath dist/*.whl)
+          cd joss
+          python -m pip install "$wheel"
+          python -m pip check
+          veritasgraph --help
+          veritasgraph-mcp --help
+          python -I run.py
+          python -m pip install "${wheel}[joss]"
+          python -m pip check
+          python -I run.py
+
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -31,12 +61,17 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[studio,dev]"
-          # eval/rag (exercised by tests/rag) needs these at import time.
-          pip install pyyaml numpy
+          pip install -e ".[studio,dev,joss]"
 
       - name: Ruff
         run: ruff check veritasgraph studio_api veritasgraph_mcp
+
+      - name: Rebuild JOSS smoke results offline
+        run: |
+          python -m eval.rag.joss run "$RUNNER_TEMP/smoke"
+          sha256sum "$RUNNER_TEMP/smoke/report.json" > "$RUNNER_TEMP/expected"
+          python -m eval.rag.joss report "$RUNNER_TEMP/smoke"
+          sha256sum -c "$RUNNER_TEMP/expected"
 
       - name: Smallmodel Import Guard
         run: ./scripts/ci/check_no_smallmodel_import.sh

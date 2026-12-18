@@ -1,5 +1,11 @@
 # MedKG-Signal Reference Implementation
 
+## Revised analysis — current paper
+
+Run `bash run_evaluation.sh` from this directory. The default now uses observed outcomes only. See [reproduction notes](REPRODUCE.md) and [aggregate results](results/revision/summary.json). The implementation evaluates first-day features and one co-observation graph statistic, not learned multimodal encoders or explanations. Neither cohort demonstrated a consistent graph gain.
+
+## Archived proposal and demo (not evidence for the revised paper)
+
 A complete reference implementation of the MedKG-Signal framework for the ICSPIS 2026 paper:
 **"MedKG-Signal: Knowledge Graph-Augmented Multimodal Medical AI for Interpretable Clinical Risk Prediction"**
 

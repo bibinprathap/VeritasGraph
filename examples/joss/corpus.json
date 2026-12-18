@@ -1,0 +1,12 @@
+{
+  "license": "CC0-1.0",
+  "sources": [
+    {"id": "doc_orbit#0", "title": "Project register", "text": "Orbit is managed by Cedar Lab.", "source": "Orbit", "relation": "managed by", "target": "Cedar Lab"},
+    {"id": "doc_cedar#0", "title": "Lab directory", "text": "Cedar Lab is based in Riverton.", "source": "Cedar Lab", "relation": "based in", "target": "Riverton"},
+    {"id": "doc_luna#0", "title": "Other projects", "text": "Luna is managed by Elm Lab.", "source": "Luna", "relation": "managed by", "target": "Elm Lab"}
+  ],
+  "supported": "In which city is the team managing Orbit based?",
+  "expected_ids": ["doc_orbit#0", "doc_cedar#0"],
+  "reply": "Riverton [doc_orbit#0] [doc_cedar#0].",
+  "unsupported": "Who designed the Zephyr telescope?"
+}

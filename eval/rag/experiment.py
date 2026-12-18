@@ -415,6 +415,18 @@ def _vg_engine(task: str):
 
 def index_veritasgraph(task: str) -> None:
     if _stage_done("index", task, "veritasgraph"):
+        directory = WORK / "veritasgraph" / task
+        try:
+            graph = json.loads((directory / "graph.json").read_text(encoding="utf-8"))
+            stats = json.loads((directory / "stats.json").read_text(encoding="utf-8"))
+            for field, count in (("sources", "units"), ("entities", "entities"),
+                                 ("relationships", "relationships")):
+                if not isinstance(graph[field], dict) or len(graph[field]) != stats[count]:
+                    raise ValueError(field)
+            if not graph["sources"] or not graph["entities"]:
+                raise ValueError("empty graph")
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid completed graph: {directory}") from exc
         _log(f"veritasgraph/{task}: index already complete; skipping")
         return
     eng = _vg_engine(task)

@@ -38,6 +38,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+joss = [
+    "PyYAML==6.0.2",
+    "rank-bm25==0.2.2",
+    "numpy==1.26.4",
+    "psutil==6.1.1",
+    "httpx==0.28.1",
+]
 studio = [
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
@@ -86,6 +93,8 @@ packages = [
     "veritasgraph.store",
     "veritasgraph.ontology",
     "veritasgraph.llm",
+    "veritasgraph.vendor",
+    "veritasgraph.vendor.smallmodel_runtime",
     "veritasgraph.structured",
     "veritasgraph.structured.store",
     "veritasgraph.structured.connectors",
@@ -97,6 +106,7 @@ packages = [
 
 [tool.setuptools.package-data]
 veritasgraph_mcp = ["README.md"]
+"veritasgraph.vendor.smallmodel_runtime" = ["PROVENANCE.md"]
 "veritasgraph.structured" = ["prompts/*.md"]
 "veritasgraph.structured.migrations" = ["script.py.mako"]
 

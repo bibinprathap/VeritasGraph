@@ -1,0 +1,15 @@
+{
+  "license": "CC0-1.0",
+  "synthetic": true,
+  "version": "smoke-1",
+  "passages": [
+    {"id":"doc_orbit#0","title":"Project register","text":"Cedar Lab manages Orbit."},
+    {"id":"doc_cedar#0","title":"Lab directory","text":"Cedar Lab is based in Riverton."},
+    {"id":"doc_leave#0","title":"Leave policy","text":"Annual leave requests go to the team lead."}
+  ],
+  "questions": [
+    {"id":"orbit","dataset":"enterprise","question":"Where is the lab managing Orbit based?","gold_answer":"Riverton","answerable":true,"gold":["doc_orbit#0","doc_cedar#0"]},
+    {"id":"leave","dataset":"enterprise","question":"Who receives annual leave requests?","gold_answer":"the team lead","answerable":true,"gold":["doc_leave#0"]},
+    {"id":"parking","dataset":"enterprise","question":"How much is a parking permit?","gold_answer":"","answerable":false,"gold":[]}
+  ]
+}

@@ -1,0 +1,40 @@
+# Offline fixture only. No inference, downloads or benchmark results.
+smoke: true
+seeds: [13, 21, 42]
+model: offline
+model_digest: offline
+embedding: offline
+embedding_digest: offline
+msrag_commit: offline
+data: ../../examples/joss/benchmark.json
+
+# Full preparation (repo root, Python >=3.10 with PyYAML):
+# Obtain hotpot_dev_distractor_v1.json from https://hotpotqa.github.io/.
+# Keep upstream terms/attribution separate from the policy license.
+# policy.json follows examples/joss/benchmark.json: nonempty license and version,
+# synthetic boolean, passages [{id: doc_NAME#0, title, text}] (NAME letters,
+# digits, hyphens or underscores), questions [{id, dataset: enterprise, question,
+# gold_answer, answerable, gold: [passage IDs]}]. Use unique IDs and prompts,
+# 75 supported (nonblank string answer and evidence), 25 unsupported ("", []).
+# dev.json is a JSON array of all tuning questions as {"id":...,"question":...}
+# (original Hotpot _id as id); [] explicitly declares no tuning questions.
+# Use a reviewed dependency lock, requirements.lock. From the repository root:
+# python -m eval.rag.joss_data --hotpot hotpot_dev_distractor_v1.json --policy policy.json --dev dev.json --seed 13 --out full.json
+# sha256sum full.json dev.json requirements.lock hotpot_dev_distractor_v1.json policy.json
+# Copy the active YAML keys to full.yaml in the repo root. Set smoke: false,
+# data: full.json, keep three distinct integer seeds. Replace offline values with
+# actual model and embedding names, their quoted sha256:<64 hex> digests, and
+# the quoted 40-hex Microsoft GraphRAG commit. Add these top-level keys:
+# dev: dev.json
+# lock: requirements.lock
+# hotpot: hotpot_dev_distractor_v1.json
+# policy: policy.json
+# sample_seed: 13
+# data_sha256, dev_sha256, lock_sha256, hotpot_sha256, policy_sha256: each a
+# separate quoted raw SHA-256 from the corresponding file above. Paths resolve
+# relative to YAML. Freeze reviewed hashes before use; do not auto-refresh.
+# python -c 'from pathlib import Path; from eval.rag.joss_data import load; cfg,p,q=load(Path("full.yaml")); print(len(p),len(q))'
+# full.json freezes original Hotpot IDs, all contexts (one passage per paragraph),
+# supporting paragraph IDs, policy metadata under policy and source hashes.
+# Load checks all five files and compares source pins to the manifest. Check
+# installed backend revisions independently; offline validation cannot attest them.

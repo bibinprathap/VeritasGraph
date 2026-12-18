@@ -1,0 +1,30 @@
+{
+  "code": {
+    "__init__.py": "ff1a6033c2a62c59e8ef38fd561bf690b63a1cc9e446b127124c0679175309db",
+    "config.py": "f98bf89bda53d5f50e473a9b12eeceff465ebecd0c65bba46680a5082e269360",
+    "contract.py": "7ca8e7a20bb82846b469e7ab4006fa32152cddeb2ac3d71a3fcf170af476a4c5",
+    "datasets.py": "5e51bf3e5f8c3c6319351e937014ba6fc24d5fbcf6577ead8f1f49fdf0cfe4f0",
+    "experiment.py": "3dd515b341b1d464c27a3d84e8dff1d0b10de0def2f4e3b18cea2401d0b9162f",
+    "judge.py": "0b26580ad4f8255f2640b1fbf09d9d84b1963fe1cfb7b5a27f91559adb4fd4e8",
+    "llm.py": "5f698e0ecc21a5d3cc981756c0ccdda169e2578ee8ec1ff671258130bde4eae9",
+    "metrics.py": "285cd114c44b2a6c2675f238553af2560a4beb0a2718d5fe1118162478c7c97e",
+    "msrag_query.py": "4f9e1c74b1e8b90cbc111642bf1a293fb7aa2fc7a6a6bd98e808a355d30fc3eb",
+    "overflow_analysis.py": "797d9c4e5738852db3affb4a82f80b1c971d60481b95b78c6977ffcdef158080",
+    "report.py": "5ab8cb8c2a89d5fa37e3f0aa8b9d7f20b95b5ae8ee1bd57df6f71566f28de7f3",
+    "run.py": "95bdb42ebee12364d63b77773903cd43046d021af0abcfc4f734eea186a51aa2",
+    "sncs_control.py": "17e73bf4794bbbd46fce5f3c63fcf26c02f2f61f9aef792e306e44c69b2bc902",
+    "sncs_evidence.py": "815e35e2bd588dfc389a945e48d6b8ca185b5f31a55c43eb5b47647d661d4336",
+    "systems.py": "3033bbd47bf13bafbb98e96462c887af64dce0466330363896645db09f067800"
+  },
+  "endpoint": "http://127.0.0.1:11435",
+  "evidence": "f41392aa82b14eaffb75d6091dd1fe6b3c07611701c9b095d6230a99d236f8c3",
+  "model": "cfbc0561414414de0cca4f2af53456e40076326a69c3375e02eafaabddebcd1d",
+  "numpy": "2.5.3",
+  "output": 512,
+  "prompt": "Use only the supplied sources. Answer with a short phrase, then cite each supporting source in square brackets using its exact identifier. If evidence is insufficient, reply INSUFFICIENT.",
+  "server": {
+    "version": "0.32.15"
+  },
+  "tokenizer": "0.7.0",
+  "window": 12288
+}

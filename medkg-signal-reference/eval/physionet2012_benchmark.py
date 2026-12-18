@@ -3,6 +3,7 @@
 PhysioNet Challenge 2012 - MedKG-Signal 5-Model Benchmark
 ===========================================================
 
+Historical within-cohort experiment. Use revision.py for the paper.
 Real ICU mortality benchmark (n=8,000, 14% positive rate) that mirrors the
 5-model contract from `gnn_ehr_benchmark.py`. No synthetic outcomes: labels
 come from PhysioNet Challenge 2012 `In-hospital_death` in Outcomes-a.txt /

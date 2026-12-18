@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Main Evaluation Script for MedKG-Signal
-Runs complete evaluation pipeline with all baselines
+Legacy synthetic demonstration only. Use run_evaluation.sh for the paper.
 """
 
 import sys

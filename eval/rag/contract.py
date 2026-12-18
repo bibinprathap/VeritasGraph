@@ -17,7 +17,19 @@ Baselines without a graph return ``reasoning_path=[]`` and an empty ``subgraph``
 
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, TypedDict
+
+
+def evidence(text: str, ranked: list[str]) -> dict:
+    """Resolve only explicit bracket references within the supplied context."""
+    pattern = r'\[([^\[\]\n]+)\]'
+    emitted = [part.strip() for group in re.findall(pattern, text)
+               for part in group.split(',') if part.strip()]
+    resolved = {ref: ref if ref in ranked else None for ref in emitted}
+    return dict(raw_answer=text, answer=re.sub(pattern, '', text).strip(), ranked=ranked,
+                emitted=emitted, resolved=resolved,
+                cited=[sid or 'invalid:' + ref for ref, sid in resolved.items()])
 
 
 class Citation(TypedDict):

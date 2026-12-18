@@ -16,6 +16,7 @@ This document explains how to get involved and the conventions we follow.
 - [Commit Messages](#commit-messages)
 - [Submitting a Pull Request](#submitting-a-pull-request)
 - [Reporting Bugs](#reporting-bugs)
+- [Support and maintenance](#support-and-maintenance)
 - [Suggesting Enhancements](#suggesting-enhancements)
 - [Security Issues](#security-issues)
 - [License](#license)
@@ -108,6 +109,16 @@ When filing a bug, use the **Bug report** template and include:
 - Expected vs. actual behavior.
 - Environment details (OS, Python version, VeritasGraph version).
 - Relevant logs, stack traces, or screenshots.
+
+## Support and maintenance
+
+Search [public issues](https://github.com/bibinprathap/VeritasGraph/issues) before opening a support request. Include the release or commit, installation method, platform and a minimal synthetic example. Remove credentials, private prompts, documents and identifiers from all attachments. There is no guaranteed response time or backport commitment.
+
+- Maintainers triage reports, assign an owner, identify affected versions, review changes and publish [release notes](https://github.com/bibinprathap/VeritasGraph/releases). Ask about support for older versions in the issue.
+- Contributors link the issue, regression test and documentation in the [pull request](https://github.com/bibinprathap/VeritasGraph/pulls). Reviewers check the example on the affected and proposed versions before marking a fix verified.
+- For research discrepancies, the evaluation owner preserves the original run and records the rerun in [limitations](docs/joss/limitations.md). A maintainer checks permissions and evidence before merging [application records](docs/joss/applications.md).
+
+Trace changes through [commit history](https://github.com/bibinprathap/VeritasGraph/commits/HEAD/), issue discussions, [merged reviews](https://github.com/bibinprathap/VeritasGraph/pulls?q=is%3Apr+is%3Amerged) and [CI runs](https://github.com/bibinprathap/VeritasGraph/actions). Commit dates alone do not establish continuous public availability.
 
 ## Suggesting Enhancements
 

@@ -5,4 +5,4 @@ for API compatibility); everything it needs to be durable, shared between the
 Studio and MCP processes, and governed lives in this package.
 """
 
-__version__ = "0.2.0"
+from veritasgraph_mcp import __version__ as __version__

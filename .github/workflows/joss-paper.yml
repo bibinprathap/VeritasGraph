@@ -1,0 +1,49 @@
+name: JOSS paper
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'paper/joss/**'
+      - 'CITATION.cff'
+      - '.github/workflows/joss-paper.yml'
+  push:
+    paths:
+      - 'paper/joss/**'
+      - 'CITATION.cff'
+      - '.github/workflows/joss-paper.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate software citation
+        run: |
+          pipx run --spec cffconvert==2.0.0 cffconvert --validate
+      - name: Check references and manuscript length
+        working-directory: paper/joss
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+          pandoc --citeproc --fail-if-warnings paper.md -t plain -o /dev/null
+          words=$(pandoc paper.md -t plain | wc -w)
+          echo "Manuscript words (including headings): $words"
+          test "$words" -ge 750 && test "$words" -le 1750
+      - name: Build JOSS draft
+        uses: openjournals/openjournals-draft-action@af22ceb4b8f9eff6b3a13c05747ccc2f573cf2e6
+        with:
+          journal: joss
+          paper-path: paper/joss/paper.md
+      - name: Upload draft for review
+        uses: actions/upload-artifact@v7
+        with:
+          name: joss-draft
+          path: paper/joss/paper.pdf
+          if-no-files-found: error
