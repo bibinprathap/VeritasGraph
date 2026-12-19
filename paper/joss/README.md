@@ -1,6 +1,6 @@
 # Draft review checklist
 
-**Not submission-ready.** The date is a drafting date. The provisional name follows the software metadata; neither author consent nor an affiliation has been established. Do not treat a successful build as approval.
+**Not submission-ready.** The date is a drafting date. Confirm the independent researcher designation and corresponding author role. Before submission, add the author's own account of human design decisions, review, editing and validation to the required AI disclosure. A successful build is not author approval.
 
 The [workflow](../../.github/workflows/joss-paper.yml) checks the software citation, resolves the [bibliography](paper.bib), counts manuscript words including headings but excluding front matter and generated references, and uploads the JOSS PDF as `joss-draft`. For a generic local preview, run `pandoc --citeproc --fail-if-warnings paper.md -o paper.pdf` from this directory. Inspect the journal artifact separately.
 

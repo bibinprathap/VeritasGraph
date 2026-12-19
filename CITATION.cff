@@ -5,6 +5,11 @@ type: software
 authors:
   - family-names: Prathap
     given-names: Bibin
+    orcid: "https://orcid.org/0009-0004-0556-7089"
+    website: "https://bibinprathap.com"
+    email: "bibinprathap@gmail.com"
+    city: Abu Dhabi
+    country: AE
 repository-code: "https://github.com/bibinprathap/VeritasGraph"
 url: "https://github.com/bibinprathap/VeritasGraph"
 license: MIT

@@ -106,6 +106,13 @@ docs/*
 medkg-signal-reference/.venv/*
 .chainlit/*
 paper/*
+!docs/joss/
+!docs/joss/*.md
+!paper/joss/
+!paper/joss/*.md
+!paper/joss/*.bib
+!CITATION.cff
+results/joss/
 chainlit.md
 uv.lock
 Awesome-AI4Med/
@@ -233,4 +240,13 @@ results/rag/tables/table_iii.md
 results/rag/tables/table_iv.md
 results/rag/tables/table_v.md
 Awesome-GraphRAG
+/mastra/
+/minimind/
 scripts/start-studio-with-tunnel.sh
+VERITASGRAPH_50_AWESOME_LIST_PR_PLAN.md
+VERITASGRAPH_JOSS_SUBMISSION_PLAN.md
+campaign/README.md
+campaign/*
+docs/joss/reproduction.md
+scripts/awesome-pr-campaign/verify-bibin.sh
+AWESOME_LIST_SUBMISSION_GUIDE.md

@@ -415,25 +415,16 @@ def _vg_engine(task: str):
 
 def index_veritasgraph(task: str) -> None:
     if _stage_done("index", task, "veritasgraph"):
-        directory = WORK / "veritasgraph" / task
-        try:
-            graph = json.loads((directory / "graph.json").read_text(encoding="utf-8"))
-            stats = json.loads((directory / "stats.json").read_text(encoding="utf-8"))
-            for field, count in (("sources", "units"), ("entities", "entities"),
-                                 ("relationships", "relationships")):
-                if not isinstance(graph[field], dict) or len(graph[field]) != stats[count]:
-                    raise ValueError(field)
-            if not graph["sources"] or not graph["entities"]:
-                raise ValueError("empty graph")
-        except (OSError, KeyError, TypeError, ValueError) as exc:
-            raise ValueError(f"Invalid completed graph: {directory}") from exc
+        snapshot = WORK / 'veritasgraph' / task / 'graph.json'
+        if not snapshot.exists() or not json.loads(snapshot.read_text()).get('entities'):
+            raise ValueError('Invalid completed graph; rebuild in a new work directory')
         _log(f"veritasgraph/{task}: index already complete; skipping")
         return
     eng = _vg_engine(task)
     us = units(task)
     cache = JsonlCache(WORK / "veritasgraph" / task / "extractions.jsonl")
     eng.chat_options = {"temperature": CFG.generation.temperature}
-    todo = [u for u in us if u["id"] not in cache]
+    todo = [u for u in us if u["id"] not in cache or 'error' in cache.get(u['id'])]
     _log(f"veritasgraph/{task}: {len(us)} units, {len(todo)} to extract")
 
     def extract(u: Dict[str, str]) -> None:
@@ -463,6 +454,8 @@ def index_veritasgraph(task: str) -> None:
              "extraction_failures": counts.get("failed", 0),
              "units_with_no_entities": counts.get("empty", 0)}
     (WORK / "veritasgraph" / task / "stats.json").write_text(json.dumps(stats, indent=2))
+    if not eng.entities or counts.get('failed'):
+        raise ValueError(f'Incomplete graph for {task}: {stats}; inspect extraction errors')
     _mark_stage_done("index", task, "veritasgraph")
     _log(f"veritasgraph/{task}: {stats}")
 

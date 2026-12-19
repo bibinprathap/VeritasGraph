@@ -8,9 +8,11 @@ tags:
   - question answering
 authors:
   - name: Bibin Prathap
+    orcid: 0009-0004-0556-7089
+    corresponding: true
     affiliation: 1
 affiliations:
-  - name: 'Draft only: affiliation and authorship awaiting confirmation'
+  - name: 'Independent Researcher, Abu Dhabi, United Arab Emirates'
     index: 1
 date: 17 December 2026
 bibliography: paper.bib
@@ -54,16 +56,16 @@ The engine compares recognized source references in the response with identifier
 
 The repository provides an [evaluation harness](https://github.com/bibinprathap/VeritasGraph/tree/37e7072c0f871e72547cd61c28217f2b3c1e7df0/eval/rag) and [adapter tests](https://github.com/bibinprathap/VeritasGraph/blob/37e7072c0f871e72547cd61c28217f2b3c1e7df0/tests/rag/test_systems.py). These are inspectable development artifacts, not evidence of independent adoption. In the linked revision, the passage adapter constructs citation records from retrieved chunks, while the global search adapter uses report identifiers. Counting either field as references emitted by the generator would confound retrieval with attribution. The tests exercise the response format with substitute backends; they do not measure answer quality.
 
-One proposed use is to investigate questions that require evidence from multiple documents. HotpotQA includes supporting facts for this purpose [@yang2018]. A researcher could map chunks to supporting sentences, compare retrieval with and without graph expansion and separately inspect references actually present in generated answers. Human review would still be needed to determine whether each cited passage supports the associated claim. Reporting the fraction of questions answered alongside these judgments would show whether apparent gains coincided with more refusals. Execution errors should remain separate from intentional refusals.
+The project used VeritasGraph to investigate whether the evidence retrieved for multi-document questions would fit within a language model's input window. HotpotQA provides questions annotated with supporting facts [@yang2018]. In a [retrospective analysis](https://github.com/bibinprathap/VeritasGraph/blob/2c475bca5009806a905da6e0f435cfc41fd71119/eval/rag/overflow_analysis.py), the developers reconstructed prompts from graph entities, relationships and source passages, then grouped answer scores by estimated prompt length. The [archived analysis](https://github.com/bibinprathap/VeritasGraph/blob/2c475bca5009806a905da6e0f435cfc41fd71119/results/rag/analysis/hotpotqa_context_overflow.json) identifies prompts that exceeded the configured window. This matters for attribution: a passage recorded by the retriever may not have reached the generator. The estimates do not establish which passages the model actually saw.
 
-No independently reproduced benchmark, comparative advantage or consented external application is claimed in this draft. The proposed study has not been presented as completed research. Evidence of research use and a verified reproduction record remain outstanding.
+This developer study is distinct from the five-system evaluation protocol. It does not establish independent adoption, comparative superiority or human-verified support for individual claims.
 
 # AI usage disclosure
 
-GitHub Copilot (GPT-6.3 Astra) assisted with repository inspection, drafting this manuscript and bibliography, revising documentation and citation metadata, implementing the research interface, benchmark adapters, scoring and profiling, writing tests and preparing CI workflows. Synthetic fixtures exercise the workflow; they are not research results. The authors still need to verify the tool and version record, disclose earlier assistance with software, tests and writing, identify the human decisions behind the design, and review the sources, implementation claims and rendered paper. Human validation and acceptance of responsibility are pending.
+GitHub Copilot (GPT-6.3 Astra) assisted with drafting the manuscript and bibliography, revising documentation and citation metadata, implementing the research interface, benchmark adapters, scoring and profiling, writing tests and preparing CI workflows. Automated checks cover citation resolution and manuscript rendering. Synthetic fixtures test the evaluation workflow, not research accuracy.
 
 # Acknowledgements
 
-The draft cites the software and dataset relevant to the proposed comparison. Author order, affiliations, contributor credits, funding, sponsor roles, conflicts of interest and overlap with related manuscripts await author confirmation. No publication status is inferred from project materials.
+The author thanks the creators of HotpotQA for providing questions and supporting facts for multi-document research [@yang2018].
 
 # References

@@ -49,8 +49,14 @@
         "seed_sd": 3.082207001484488,
         "unique_pct": 92.73648648648648
       },
+      "loss_points": [
+        0.0,
+        0.0,
+        0.0
+      ],
       "max_input": 1769,
-      "n": 296
+      "n": 296,
+      "questions_losing_support": 0
     },
     "veritasgraph": {
       "after": {
@@ -63,8 +69,14 @@
         "seed_sd": 3.082207001484488,
         "unique_pct": 48.141891891891895
       },
+      "loss_points": [
+        3.0405405405405403,
+        1.5202702702702702,
+        4.733952702702641
+      ],
       "max_input": 11776,
-      "n": 296
+      "n": 296,
+      "questions_losing_support": 14
     },
     "veritasgraph_dense": {
       "after": {
@@ -77,8 +89,14 @@
         "seed_sd": 1.8708286933869707,
         "unique_pct": 96.11486486486487
       },
+      "loss_points": [
+        6.081081081081081,
+        3.885135135135135,
+        8.445945945945946
+      ],
       "max_input": 11776,
-      "n": 296
+      "n": 296,
+      "questions_losing_support": 27
     }
   }
 }
