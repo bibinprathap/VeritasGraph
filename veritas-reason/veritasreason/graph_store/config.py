@@ -141,6 +141,12 @@ class GraphStoreConfig:
             # Apache AGE settings
             "GRAPH_STORE_AGE_CONNECTION_STRING": "age_connection_string",
             "GRAPH_STORE_AGE_GRAPH_NAME": "age_graph_name",
+            # HydraDB settings
+            "GRAPH_STORE_HYDRADB_URI": "hydradb_uri",
+            "GRAPH_STORE_HYDRADB_USER": "hydradb_user",
+            "GRAPH_STORE_HYDRADB_TOKEN": "hydradb_token",
+            "GRAPH_STORE_HYDRADB_DATABASE": "hydradb_database",
+            "GRAPH_STORE_HYDRADB_CELL_ID": "hydradb_cell_id",
         }
 
         for env_var, config_key in env_mappings.items():
@@ -174,6 +180,23 @@ class GraphStoreConfig:
                 else:
                     self._config[config_key] = value
 
+        # HydraDB also accepts un-prefixed fallbacks used by local HydraDB docs.
+        hydradb_fallbacks = {
+            "HYDRADB_URI": "hydradb_uri",
+            "HYDRADB_USER": "hydradb_user",
+            "HYDRADB_TOKEN": "hydradb_token",
+        }
+        for env_var, config_key in hydradb_fallbacks.items():
+            if config_key not in self._config:
+                value = os.getenv(env_var)
+                if value is not None:
+                    self._config[config_key] = value
+
+        if "hydradb_token" not in self._config:
+            password = os.getenv("GRAPH_STORE_HYDRADB_PASSWORD")
+            if password is not None:
+                self._config["hydradb_token"] = password
+
     def _set_defaults(self) -> None:
         """Set default configuration values."""
         defaults = {
@@ -205,6 +228,12 @@ class GraphStoreConfig:
             # Apache AGE defaults
             "age_connection_string": "host=localhost dbname=agedb user=postgres password=postgres",
             "age_graph_name": "veritasreason",
+            # HydraDB defaults
+            "hydradb_uri": "bolt://127.0.0.1:7687",
+            "hydradb_user": "neo4j",
+            "hydradb_token": "",
+            "hydradb_database": "default",
+            "hydradb_cell_id": "cell-0",
         }
 
         for key, default_value in defaults.items():
@@ -331,6 +360,31 @@ class GraphStoreConfig:
         return {
             "connection_string": self._config.get("age_connection_string"),
             "graph_name": self._config.get("age_graph_name"),
+        }
+
+    def get_hydradb_config(self) -> Dict[str, Any]:
+        """
+        Get HydraDB-specific configuration.
+
+        Environment resolution order:
+            URI: GRAPH_STORE_HYDRADB_URI, then HYDRADB_URI
+            user: GRAPH_STORE_HYDRADB_USER, then HYDRADB_USER
+            token: GRAPH_STORE_HYDRADB_TOKEN, then HYDRADB_TOKEN,
+                then GRAPH_STORE_HYDRADB_PASSWORD
+            database: GRAPH_STORE_HYDRADB_DATABASE (default ``default``)
+            cell_id: GRAPH_STORE_HYDRADB_CELL_ID (default ``cell-0``)
+
+        Returns:
+            HydraDB configuration dictionary
+        """
+        token = self._config.get("hydradb_token") or ""
+        return {
+            "uri": self._config.get("hydradb_uri"),
+            "user": self._config.get("hydradb_user"),
+            "token": token,
+            "password": token,
+            "database": self._config.get("hydradb_database"),
+            "cell_id": self._config.get("hydradb_cell_id"),
         }
 
     def reset(self) -> None:

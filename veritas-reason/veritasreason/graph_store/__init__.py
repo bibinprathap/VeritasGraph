@@ -158,6 +158,7 @@ from .methods import (
     update_node,
     update_relationship,
 )
+from .hydradb_store import HydraDBStore, hydradb_vertex_id
 from .neo4j_store import Neo4jDriver, Neo4jStore, Neo4jTransaction
 from .registry import MethodRegistry, method_registry
 
@@ -185,6 +186,9 @@ __all__ = [
     "FalkorDBStore",
     "FalkorDBClient",
     "FalkorDBGraph",
+    # HydraDB
+    "HydraDBStore",
+    "hydradb_vertex_id",
     # Convenience functions
     "create_node",
     "create_nodes",

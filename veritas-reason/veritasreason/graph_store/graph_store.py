@@ -590,6 +590,13 @@ class GraphStore:
             age_config.update(self.config)
             self._store_backend = ApacheAgeStore(**age_config)
 
+        elif self.backend == "hydradb":
+            from .hydradb_store import HydraDBStore
+
+            hydradb_config = graph_store_config.get_hydradb_config()
+            hydradb_config.update(self.config)
+            self._store_backend = HydraDBStore(**hydradb_config)
+
         else:
             raise ValidationError(f"Unknown backend: {self.backend}")
 
