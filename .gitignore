@@ -259,3 +259,5 @@ AWESOME_LIST_SUBMISSION_GUIDE.md
 !docs/trace/data.json
 !docs/trace/preview.png
 examples/**/__pycache__/
+
+!scripts/ci/check_no_smallmodel_import.sh
