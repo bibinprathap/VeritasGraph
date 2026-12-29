@@ -2,20 +2,10 @@
 
 mcp-name: io.github.bibinprathap/veritasgraph
 
-**The first zero-trust, air-gapped Enterprise GraphRAG server for the
-[Model Context Protocol](https://modelcontextprotocol.io/).**
-
-Connect your local IDE agent — Claude Desktop, Cursor, VS Code, Windsurf,
-Cline, Continue — directly to the VeritasGraph knowledge-graph engine over a
-standard JSON-RPC 2.0 stdio stream. Build graphs from your documents, run
-multi-hop graph-grounded queries with verifiable `[doc#chunk]` citations, and
-inspect entities — all **100% locally**, with **zero external data egress**.
-
-- **Zero-trust / air-gapped** — stdlib-only JSON-RPC server; no cloud calls, no
-  telemetry. The only network hop is your local Ollama runtime.
-- **Verifiable attribution** — every node and edge records the source chunk it
-  came from, so answers cite their evidence.
-- **Drop-in** — wraps the same `studio_api.graphrag_engine` used by Studio.
+Connect MCP clients to the VeritasGraph graph engine using JSON-RPC over
+stdio or the authenticated Studio bridge at `/mcp/rpc`. Model endpoints and
+installed plugins determine where data is processed. For local operation,
+configure local chat and embedding endpoints and trusted local plugins.
 
 [![PyPI](https://img.shields.io/pypi/v/veritasgraph-mcp)](https://pypi.org/project/veritasgraph-mcp/)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.bibinprathap%2Fveritasgraph-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.bibinprathap/veritasgraph)
@@ -31,7 +21,12 @@ uvx veritasgraph-mcp                                  # run the server over stdi
 claude mcp add veritasgraph -- uvx veritasgraph-mcp   # or register it in Claude Code
 ```
 
-The graph is stored in `~/.veritasgraph` unless you set `STUDIO_DATA_DIR`.
+For the graph operations in this checkout, install `python -m pip install -e ".[studio]"`
+and start `python -m veritasgraph_mcp`. Installed stdio clients default to
+`~/.veritasgraph`. Set `STUDIO_DATA_DIR` or `VERITASGRAPH_DB` explicitly when
+sharing a graph. Use Studio's bridge to share in-memory indexes, job IDs and
+active workflows. Separate stdio processes have independent indexes and
+queues. Run only one workflow writer per Studio workspace.
 
 ---
 
@@ -42,6 +37,9 @@ Tools are tiered by `VERITASGRAPH_MCP_MODE` (`read`, `write` *(default)*,
 
 | Tier | Tool | Purpose |
 |------|------|---------|
+| read | `veritasgraph_quality` | Read graph score, evidence gaps and findings. |
+| read | `veritasgraph_get_source` | Inspect a source by `source_id`, with role-based redaction. |
+| read | `veritasgraph_index_status` | Check the local search index, model and revision. |
 | read | `veritasgraph_check_answerable` | Whether the graph (and, in governed mode, the certified glossary) can answer a question, before spending a model call. |
 | read | `veritasgraph_query` | Multi-hop, graph-grounded answer with citations, reasoning path and an `answer_id` receipt. `mode`: `exploratory` or `governed`. |
 | read | `veritasgraph_search_entities` | Fast subgraph retrieval for a query (no LLM call). |
@@ -55,6 +53,15 @@ Tools are tiered by `VERITASGRAPH_MCP_MODE` (`read`, `write` *(default)*,
 | write | `veritasgraph_ingest_document` | Chunk a document, extract entities/relationships, merge into the graph. |
 | write | `veritasgraph_import_graph` | Import a `graph.json` (Graphify, Understand-Anything, AI-Atlas, generic). |
 | write | `veritasgraph_propose_term` | Propose a glossary term for admin certification. |
+| admin | `veritasgraph_reindex` | Rebuild lexical and vector search for this process. |
+| admin | `veritasgraph_ingest_media` | Start a job using `name`, `content_base64` and an optional `model`. |
+| admin | `veritasgraph_media_status`, `veritasgraph_cancel_media` | Look up or cancel by `job_id`. |
+| admin | `veritasgraph_export_package` | Return a sensitive .vgk archive in `content_base64`. |
+| admin | `veritasgraph_inspect_package`, `veritasgraph_import_package` | Preview or apply `content_base64`. Import requires `confirm: true`. |
+| admin | `veritasgraph_automation_status` | Show installed plugins, trigger settings and recent runs. |
+| admin | `veritasgraph_configure_automation` | Choose `manual`, `ingest` or `scheduled` and set interval, retries, rule and step. Schedules run in Studio. |
+| admin | `veritasgraph_run_automation` | Run once per supplied idempotency `key`. |
+| admin | `veritasgraph_automation_action` | Send `run_id` and an `action` of approve, reject, retry or cancel. |
 | admin | `veritasgraph_clear_graph` | Clear the graph (a snapshot is taken first). |
 
 Tools outside the active tier are hidden and return JSON-RPC `-32601`.
@@ -63,6 +70,26 @@ Every tool has a `title` and annotations (`readOnlyHint`, `destructiveHint`,
 `idempotentHint`), so clients can auto-approve read tools and ask before
 `veritasgraph_clear_graph`. `check_answerable` and `query` also return
 `structuredContent` that matches their `outputSchema`.
+
+### Hybrid search and files
+
+Both `veritasgraph_search_entities` and `veritasgraph_query` accept `strategy`
+values `baseline` (default), `lexical_vector` and `hybrid`. Check
+`veritasgraph_index_status` first. An administrator can run
+`veritasgraph_reindex` after installing the local `nomic-embed-text` model.
+Inspect `retrieval.strategy` and `retrieval.fallback` in the result.
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"veritasgraph_query","arguments":{"question":"Who owns Beacon Labs?","strategy":"hybrid","mode":"governed"}}}
+```
+
+Studio's **Tools** panel renders the tool schema and handles file encoding.
+For other clients send plain base64 bytes, never server file paths. The
+decoded limits are 24 MiB for ingestion and 32 MiB for packages. Use the
+Studio graph administration panel for large transfers when clients enforce
+smaller message limits. PDF/image OCR requires Poppler and Tesseract.
+Audio/video transcription requires FFmpeg, whisper.cpp and a local model.
+See [Studio setup](../README.md#hybrid-search-ingestion-and-automation).
 
 ## Prompts
 
@@ -76,6 +103,8 @@ Every tool has a `title` and annotations (`readOnlyHint`, `destructiveHint`,
 
 | URI | Description |
 |-----|-------------|
+| `veritasgraph://quality` | Current graph quality report. |
+| `veritasgraph://index` | Index readiness and revision. |
 | `veritasgraph://graph` | Live snapshot of the knowledge graph. |
 | `veritasgraph://stats` | Entity / relationship / source counts. |
 | `veritasgraph://ontology` | The governed vocabulary (types, predicates, terms). |
@@ -180,6 +209,23 @@ curl -s http://127.0.0.1:8200/mcp/tools/veritasgraph_search_entities \
 ```
 
 ---
+
+## Playwright regression tests
+
+From the repository root, use a virtual environment with Chrome installed.
+
+```bash
+python -m pip install -e ".[studio,dev]" playwright
+python -m pytest -q tests/test_mcp_playwright.py
+```
+
+The suite starts an authenticated Studio server and a local Ollama stub.
+It creates temporary role tokens and a disposable database. Playwright API
+requests check the HTTP and JSON-RPC interfaces, including denied operations,
+resources, citations, media jobs and approval decisions. Chrome exercises the
+tool picker, generated inputs, confirmation dialogs and package transfers.
+Run with `-k explorer` for browser journeys only. The separate stdio tests
+live in `tests/test_mcp_modes.py` and `tests/test_mcp_graph.py`.
 
 ## Register in your client
 

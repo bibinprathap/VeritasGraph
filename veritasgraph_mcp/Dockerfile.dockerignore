@@ -1,0 +1,14 @@
+**
+!README.md
+!pyproject.toml
+!studio_api/
+!studio_api/**/*.py
+!veritasgraph/
+!veritasgraph/**/*.py
+!veritasgraph/**/*.md
+!veritasgraph/**/*.mako
+!veritasgraph_mcp/
+!veritasgraph_mcp/*.py
+!veritasgraph_mcp/README.md
+studio_api/data/
+**/__pycache__/

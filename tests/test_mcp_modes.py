@@ -19,7 +19,7 @@ def _session(tmp_path: Path, mode: str) -> list:
             "jsonrpc": "2.0",
             "id": 3,
             "method": "tools/call",
-            "params": {"name": "veritasgraph_ingest_document", "arguments": {"text": "x"}},
+            "params": {"name": "veritasgraph_ingest_document", "arguments": {"text": ""}},
         },
     ]
     env = {**os.environ, "VERITASGRAPH_MCP_MODE": mode, "STUDIO_DATA_DIR": str(tmp_path)}
@@ -48,7 +48,9 @@ def test_read_mode_hides_and_rejects_write_tools(tmp_path):
 
 
 def test_write_mode_exposes_ingest_but_not_admin_tools(tmp_path):
-    _, listing, _ = _session(tmp_path, "write")
+    _, listing, call = _session(tmp_path, "write")
+    # Exercise the write handler without invoking a live extraction model.
+    assert call["result"]["structuredContent"]["error"] == "text is required"
     names = {t["name"] for t in listing["result"]["tools"]}
     assert "veritasgraph_ingest_document" in names
     assert "veritasgraph_clear_graph" not in names

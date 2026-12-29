@@ -261,6 +261,13 @@
       grid-template-columns: 1.15fr 1fr;
     }
 
+    .mcp-layout { display:grid; grid-template-columns:minmax(240px, 2fr) minmax(0,3fr); gap:20px; }
+    #mcpFields label { display:block; margin:10px 0; color:var(--muted); font-size:13px; }
+    #mcpFields :is(input:not([type=checkbox]), select, textarea), #mcpTool { display:block; width:100%; margin-top:5px; }
+    #mcpResult { white-space:pre-wrap; overflow-wrap:anywhere; max-height:360px; overflow:auto; background:var(--panel-2); padding:12px; border-radius:10px; font-size:12px; }
+    #mcpResult:empty::before { content:"Run the selected tool to see its response."; color:var(--muted); }
+    @media (max-width:800px) { .mcp-layout { grid-template-columns: minmax(0,1fr); } }
+
     .card {
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -730,6 +737,26 @@
 
         <div id="tools" class="section">
           <div class="grid">
+            <article class="card" id="mcpExplorer" style="grid-column:1 / -1;min-width:0">
+              <div class="form-row">
+                <h3>VeritasGraph MCP</h3>
+                <span id="mcpMode" class="pill">Connecting</span>
+                <button id="mcpRefresh" class="ghost">Refresh tools</button>
+              </div>
+              <p class="meta" id="mcpSummary" aria-live="polite"></p>
+              <div class="mcp-layout">
+                <form id="mcpForm">
+                  <select id="mcpTool" aria-label="MCP tool"></select>
+                  <p class="meta" id="mcpHelp"></p>
+                  <div id="mcpFields"></div>
+                  <button id="mcpRun" class="primary" disabled>Run tool</button>
+                </form>
+                <div style="min-width:0">
+                  <div class="form-row"><strong>Result</strong><span class="meta" id="mcpOutcome" role="status"></span></div>
+                  <pre id="mcpResult" tabindex="0">Select a tool and run it to inspect the response.</pre>
+                </div>
+              </div>
+            </article>
             <article class="card">
               <h3>Tool registry</h3>
               <p class="meta">Attach APIs and internal actions with schema and auth profile.</p>
@@ -753,7 +780,7 @@
                 <input id="toolEndpoint" placeholder="Endpoint (https://...)" />
               </div>
               <div class="form-row">
-                <input id="toolAuth" placeholder="Auth header (e.g. Authorization: Bear
+                <input id="toolAuth" type="password" placeholder="Auth header (e.g. Authorization: Bearer token)" />
                 <button class="ghost" id="cancelToolEdit" style="display:none">Cancel</button>
                 <button class="primary" id="addTool">Register tool</button>
               </div>
@@ -1038,8 +1065,63 @@
               </div>
             </article>
 
+            <article class="card" style="grid-column:1 / -1">
+              <details id="graphOps">
+                <summary style="cursor:pointer">Graph administration · Media, packages and automation</summary>
+                <p id="graphIndexState" role="status" class="meta"></p>
+                <h3>Local media</h3>
+                <p class="meta">Choose the extraction model above. Upload one image, PDF, recording, video or text file up to 24 MiB.</p>
+                <div class="form-row">
+                  <input id="mediaFile" type="file" aria-label="Media file">
+                  <button id="mediaStart">Ingest file</button>
+                  <button id="mediaStop" disabled>Cancel job</button>
+                </div>
+                <div class="meta" role="status" id="mediaState"></div>
+                <h3>Knowledge packages</h3>
+                <div class="form-row">
+                  <button id="packExport">Export .vgk</button>
+                  <input id="packFile" type="file" accept=".vgk" aria-label="Knowledge package">
+                  <button id="packPreview">Preview import</button>
+                  <button id="packApply" disabled>Apply import</button>
+                </div>
+                <div class="meta" role="status" id="packState"></div>
+                <h3>Quality review and reindexing</h3>
+                <p class="meta">Runs pause for administrator approval when the selected rule flags the graph.</p>
+                <div class="form-row">
+                  <select id="opsTrigger" aria-label="Trigger"><option value="manual">Manual</option><option value="ingest">After ingestion</option><option value="scheduled">Scheduled</option></select>
+                  <label>Interval in seconds <input id="opsInterval" type="number" min="60" max="86400" value="3600"></label>
+                  <label>Retries <input id="opsRetries" type="number" min="0" max="2" value="0"></label>
+                  <select id="opsRule" aria-label="Quality rule"></select>
+                  <select id="opsStep" aria-label="Workflow step"></select>
+                </div>
+                <div class="form-row">
+                  <button id="opsSave">Save trigger</button>
+                  <button id="opsRun">Run now</button>
+                  <button id="opsRefresh">Refresh runs</button>
+                  <button id="opsIndex">Build search index</button>
+                </div>
+                <div class="meta" id="opsState" role="status"></div>
+                <div id="opsRuns" class="list" style="max-height:260px;overflow:auto"></div>
+              </details>
+            </article>
+            <article class="card" style="grid-column:1 / -1">
+              <div class="form-row">
+                <h3>Graph quality</h3>
+                <button class="ghost" id="qualityRun">Check quality</button>
+              </div>
+              <div id="qualityReport" aria-live="polite"></div>
+              <svg id="graphCanvas" viewBox="0 0 520 320" role="img" aria-label="Graph relationships"
+                   style="width:100%;max-height:320px"></svg>
+              <div id="graphTooltip" class="meta"></div>
+            </article>
+
             <article class="card">
               <h3>Ask the graph</h3>
+              <select id="graphStrategy" aria-label="Retrieval strategy">
+                <option value="baseline">Baseline graph traversal</option>
+                <option value="lexical_vector">Lexical and vector</option>
+                <option value="hybrid">Hybrid with Personalized PageRank</option>
+              </select>
               <p class="meta">Run grounded, citation-backed QA over graph evidence.</p>
               <div class="split" style="margin-top:8px">
                 <input id="graphQuestion" placeholder="Ask a question grounded in the graph" />
@@ -1150,7 +1232,7 @@
       sessionStorage.setItem(TOKEN_PROMPT_GUARD_KEY, "1");
       authPromptInFlight = Promise.resolve().then(() => {
         sessionStorage.removeItem(TOKEN_KEY);
-        const token = window.prompt("VeritasGraph Studio API token","tBLECDnKhrdtLtkihkw4alrtDJ97oA8_dJPHXp3xo2c");
+        const token = window.prompt("VeritasGraph Studio API token");
         if (token && token.trim()) {
           sessionStorage.setItem(TOKEN_KEY, token.trim());
           window.location.reload();
@@ -1198,7 +1280,128 @@
 
     let medicalCatalog = { count: 0, categories: [], scenarios: [] };
 
+    function createMcpExplorer() {
+      const el = id => document.getElementById(id);
+      const select = el("mcpTool"), fields = el("mcpFields"), run = el("mcpRun");
+      const output = el("mcpResult"), outcome = el("mcpOutcome");
+      let tools = new Map();
+      function render() {
+        const tool = tools.get(select.value);
+        run.disabled = !tool;
+        fields.replaceChildren();
+        output.textContent = "";
+        outcome.textContent = "";
+        if (!tool) return;
+        el("mcpHelp").textContent = tool.description;
+        const schema = tool.inputSchema;
+        for (const [name, prop] of Object.entries(schema.properties || {})) {
+          const label = document.createElement("label");
+          const required = schema.required?.includes(name);
+          label.textContent = name.replaceAll("_"," ") + (required ? " *" : "");
+          let input;
+          if (prop.type === "boolean") {
+            input = document.createElement("input");
+            input.type = "checkbox";
+          } else if (prop.enum) {
+            input = document.createElement("select");
+            for (const value of prop.enum) input.add(new Option(value, value));
+          } else if (["object","array"].includes(prop.type) || name === "text") {
+            input = document.createElement("textarea");
+            input.placeholder = name === "text" ? "Document text" : "JSON";
+          } else {
+            input = document.createElement("input");
+            input.type = prop.contentEncoding === "base64" ? "file" : prop.type === "integer" ? "number" : "text";
+            if (prop.minimum != null) input.min = prop.minimum;
+            if (prop.maximum != null) input.max = prop.maximum;
+            if (prop.maxLength) input.maxLength = prop.maxLength;
+            if (input.type === "file") input.onchange = () => {
+              const filename = fields.querySelector('[name="name"]');
+              if (filename && input.files.length) filename.value = input.files[0].name;
+            };
+          }
+          if (prop.default != null && input.type !== "checkbox") input.value = prop.default;
+          input.name = name;
+          input.required = Boolean(required);
+          input.title = prop.description || "";
+          label.append(input);
+          fields.append(label);
+        }
+        run.textContent = tool.annotations?.destructiveHint ? "Review and run" : "Run tool";
+      }
+      async function refresh() {
+        const selected = select.value;
+        run.disabled = true;
+        try {
+          const [info, list] = await Promise.all([api("/mcp/"),api("/mcp/tools")]);
+          tools = new Map(list.tools.map(t => [t.name,t]));
+          el("mcpMode").textContent = info.mode + " mode";
+          el("mcpSummary").textContent = tools.size + " tools · " + info.resource_count + " resources · " + info.rpc_endpoint;
+          select.replaceChildren(...list.tools.map(t => new Option(t.title || t.name,t.name)));
+          select.value = tools.has(selected) ? selected : "veritasgraph_quality";
+          render();
+        } catch (err) {
+          tools.clear();
+          select.replaceChildren();
+          render();
+          el("mcpMode").textContent = "Unavailable";
+          el("mcpSummary").textContent = err.message;
+        }
+      }
+      select.onchange = render;
+      el("mcpRefresh").onclick = refresh;
+      el("mcpForm").onsubmit = async event => {
+        event.preventDefault();
+        const tool = tools.get(select.value);
+        if (!tool) return;
+        const args = {};
+        run.disabled = select.disabled = el("mcpRefresh").disabled = true;
+        outcome.textContent = "Running…";
+        output.textContent = "";
+        try {
+          for (const input of fields.querySelectorAll("[name]")) {
+            const prop = tool.inputSchema.properties[input.name];
+            if (input.type === "file") {
+              const file = input.files[0];
+              if (file.size > (tool.name.endsWith("ingest_media") ? 24 : 32)*1024*1024) throw Error("File exceeds the upload limit.");
+              args[input.name] = await new Promise((resolve,reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(",")[1]);
+                reader.onerror = () => reject(Error("File could not be read"));
+                reader.readAsDataURL(file);
+              });
+            } else if (input.type === "checkbox") args[input.name] = input.checked;
+            else if (input.value !== "") args[input.name] = ["object","array"].includes(prop.type) ?
+              JSON.parse(input.value) : prop.type === "integer" ? Number(input.value) : input.value;
+          }
+          if ((!tool.annotations?.readOnlyHint || tool.name === "veritasgraph_export_package") &&
+              !window.confirm(tool.title + "?\n" + tool.description)) {
+            outcome.textContent = "Canceled";
+            return;
+          }
+          const result = await api("/mcp/tools/" + tool.name, {method:"POST",body:JSON.stringify({arguments:args})});
+          if (result.error) throw Error(result.error);
+          if (result.content_base64) {
+            const bytes = Uint8Array.from(atob(result.content_base64), c => c.charCodeAt(0));
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(new Blob([bytes],{type:"application/zip"}));
+            link.download = "knowledge.vgk";
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href),30000);
+            delete result.content_base64;
+          }
+          outcome.textContent = "Completed";
+          output.textContent = JSON.stringify(result,null,2);
+        } catch (err) {
+          outcome.textContent = "Failed";
+          output.textContent = err.message;
+        } finally { run.disabled = select.disabled = el("mcpRefresh").disabled = false; }
+      };
+      return refresh;
+    }
+    const refreshMcp = createMcpExplorer();
+
     function setSection(id) {
+      if (id === "tools") void refreshMcp();
       sections.forEach((section) => {
         const panel = document.getElementById(section.id);
         if (panel) {
@@ -1337,11 +1540,11 @@
     function capBadges(item) {
       const config = (item && item.config) || {};
       const badges = [
-        ["use_graph", "graph"],
-        ["use_tools", "tools"],
-        ["use_memory", "memory"],
-        ["use_guardrails", "guardrails"],
-        ["use_data", "data"],
+        ["use_graph", "Graph"],
+        ["use_tools", "Tools"],
+        ["use_memory", "Memory"],
+        ["use_guardrails", "Guardrails"],
+        ["use_data", "Data"],
       ]
         .filter(([key]) => !!config[key])
         .map(([, label]) => `<span class="pill">${label}</span>`);
@@ -1631,7 +1834,192 @@
       });
     }
 
+    function setupGraphOperations() {
+      const byId = id => document.getElementById(id);
+      const base = "/graphrag/ops/";
+      const post = (path, body) => api(base + path, {method:"POST", body,
+        headers:{"Content-Type":"application/octet-stream"}});
+      function action(id, handler, output = "opsState") {
+        byId(id).onclick = async () => {
+          byId(id).disabled = true;
+          byId(output).textContent = "Working…";
+          try { byId(output).textContent = await handler(); }
+          catch (err) { byId(output).textContent = err.message; }
+          finally { byId(id).disabled = false; }
+        };
+      }
+      let job;
+      action("mediaStart", async () => {
+        const file = byId("mediaFile").files[0], model = byId("graphModel").value;
+        if (!file || !model) throw Error("Select a file and model first.");
+        job = (await post("media?" + new URLSearchParams({name:file.name, model}), file)).id;
+        byId("mediaStop").disabled = false;
+        try {
+          while (true) {
+            const state = await api(base + "media/" + job);
+            if (state.status === "completed") {
+              await loadGraph();
+              return state.result.duplicate ? "Already ingested" : "Completed · " + state.result.chunks + " chunks";
+            }
+            if (state.status === "failed" || state.status === "canceled") return state.error || state.status;
+            byId("mediaState").textContent = state.status + " · " + state.chunks + " chunks";
+            await new Promise(resolve => setTimeout(resolve, 900));
+          }
+        } finally { byId("mediaStop").disabled = true; }
+      }, "mediaState");
+      byId("mediaStop").onclick = () => api(base + "media/" + job, {method:"DELETE"});
+      action("packExport", async () => {
+        const response = await fetch(API_BASE + base + "package", {headers:authHeaders()});
+        if (!response.ok) throw Error("Export failed · " + response.status);
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(await response.blob());
+        a.download = "knowledge.vgk";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        return "Downloaded graph and ontology. Original media excluded.";
+      }, "packState");
+      let preview;
+      byId("packFile").onchange = () => {
+        preview = null;
+        byId("packApply").disabled = true;
+        byId("packState").textContent = "";
+      };
+      action("packPreview", async () => {
+        const file = byId("packFile").files[0];
+        if (!file) throw Error("Choose a .vgk file.");
+        const data = await post("package", file);
+        if (file !== byId("packFile").files[0]) throw Error("File changed. Preview again.");
+        preview = file;
+        byId("packApply").disabled = false;
+        const {sources, entities, relationships} = data.additions;
+        return `Add ${sources} sources, ${entities} entities, ${relationships} relationships and ${data.proposals} proposals. Conflicts preserving local records: ${data.conflicts.join(", ") || "none"}.`;
+      }, "packState");
+      action("packApply", async () => {
+        if (!preview || preview !== byId("packFile").files[0]) throw Error("Preview the file first.");
+        const result = await post("package?apply=true", preview);
+        await loadGraph();
+        byId("packFile").value = "";
+        preview = null;
+        return result.applied ? "Imported · snapshot " + result.snapshot + (result.index === "unavailable" ? " · index unavailable" : "") : "No changes";
+      }, "packState");
+      async function refreshIndex() {
+        const info = await api("/mcp/tools/veritasgraph_index_status", {method:"POST", body:"{}"});
+        byId("graphIndexState").textContent = "Search index · " + info.state + " · " + info.indexed_sources + " / " + info.sources + " sources · " + info.model;
+      }
+      async function refresh() {
+        await refreshIndex();
+        const data = await api(base + "automation");
+        const cfg = data.config;
+        byId("opsTrigger").value = cfg.trigger;
+        byId("opsInterval").value = cfg.interval;
+        byId("opsRetries").value = cfg.retries;
+        for (const [id, kind, value] of [["opsRule","quality",cfg.rule],["opsStep","step",cfg.step]]) {
+          byId(id).replaceChildren(...data.plugins.filter(p => p.capability === kind).map(p => new Option(p.name + " v" + p.version, p.name)));
+          byId(id).value = value;
+        }
+        const list = byId("opsRuns");
+        list.replaceChildren();
+        for (const run of data.runs) {
+          const row = document.createElement("div");
+          row.textContent = new Date(run.started_at*1000).toLocaleString() + " · " + run.actor + " · " + run.status + " · " + run.run_id + " ";
+          const choices = {suspended:["approve","reject","cancel"],failed:["retry"],running:["cancel"]};
+          for (const choice of choices[run.status] || []) {
+            const btn = document.createElement("button");
+            btn.textContent = choice;
+            btn.onclick = async () => {
+              btn.disabled = true;
+              try { await post("automation/" + run.run_id + "/" + choice); await refresh(); }
+              catch (err) { byId("opsState").textContent = err.message; }
+              finally { btn.disabled = false; }
+            };
+            row.append(btn);
+          }
+          list.append(row);
+        }
+        return data.runs.length + " recent runs";
+      }
+      action("opsRefresh", refresh);
+      byId("graphOps").ontoggle = () => { if (byId("graphOps").open) byId("opsRefresh").click(); };
+      action("opsSave", async () => {
+        await api(base+"automation", {method:"PUT",body:JSON.stringify({
+          trigger:byId("opsTrigger").value, interval:Number(byId("opsInterval").value),
+          retries:Number(byId("opsRetries").value), rule:byId("opsRule").value, step:byId("opsStep").value
+        })});
+        return "Trigger saved";
+      });
+      action("opsRun", async () => {
+        await post("automation?key=" + crypto.randomUUID());
+        return refresh();
+      });
+      action("opsIndex", async () => {
+        const index = await post("reindex");
+        await refreshIndex();
+        return index.sources + " sources indexed · " + index.model + " · revision " + index.revision;
+      });
+    }
+    setupGraphOperations();
+
+    const qualityReport = document.getElementById("qualityReport");
+    const qualityRun = document.getElementById("qualityRun");
+    qualityRun.onclick = async () => {
+      qualityRun.disabled = true;
+      qualityReport.textContent = "Checking graph…";
+      try {
+        const report = await api("/graphrag/quality");
+        const score = report.score === null ? "Unscored · empty graph" : report.score + " / 100";
+        qualityReport.innerHTML = `
+          <strong>${escapeHtml(score)}</strong> · Revision ${report.graph_revision} · Formula v${report.formula_version}
+          <p class="meta">${Object.entries(report.metrics).map(([name, m]) =>
+            name + " " + (m.denominator ? m.numerator + "/" + m.denominator : "N/A") +
+            (m.excluded ? " (" + m.excluded + " excluded)" : "")).join(" · ")}</p>
+          <div class="form-row">
+            <button class="ghost" id="qualityOrder">Sort by source ↑</button>
+            <button class="ghost" id="qualityReview">Review ontology suggestions</button>
+          </div>
+          <div class="list" id="qualityRows" style="max-height:340px;overflow:auto"></div>
+          <pre id="qualityEvidence" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>`;
+        document.getElementById("qualityReview").onclick = () => setSection("ontology");
+        const rows = document.getElementById("qualityRows");
+        const order = document.getElementById("qualityOrder");
+        const evidence = document.getElementById("qualityEvidence");
+        const items = report.findings.flatMap(f =>
+          (f.source_ids.length ? f.source_ids : ["No source"]).map(source => ({source, f})));
+        let direction = 1;
+        function render() {
+          rows.textContent = items.length ? "" : "No findings";
+          items.sort((a, b) => direction * a.source.localeCompare(b.source));
+          for (const {source, f} of items) {
+            const row = document.createElement("div");
+            row.textContent = [source, f.reason.replaceAll("_", " "), f.id,
+              ...(f.missing || []), ...(f.candidates || []).slice(1)].join(" · ") + " ";
+            if (f.source_ids.length && !(f.reason === "broken_reference" && f.missing.includes(source))) {
+              const button = document.createElement("button");
+              button.className = "ghost";
+              button.textContent = "Inspect evidence";
+              button.onclick = async () => {
+                evidence.textContent = "Loading…";
+                try {
+                  const record = await api("/graphrag/quality/source?source_id=" + encodeURIComponent(source));
+                  evidence.textContent = record.title + "\n" + record.text;
+                } catch (err) { evidence.textContent = err.message; }
+              };
+              row.append(button);
+            }
+            rows.append(row);
+          }
+        }
+        order.onclick = () => {
+          direction *= -1;
+          order.textContent = "Sort by source " + (direction === 1 ? "↑" : "↓");
+          render();
+        };
+        render();
+      } catch (err) { qualityReport.textContent = err.message; }
+      finally { qualityRun.disabled = false; }
+    };
+
     async function loadGraph() {
+      qualityReport.replaceChildren();
       try {
         graphData = await api("/graphrag/graph");
       } catch (err) {
@@ -1707,7 +2095,7 @@
       btn.textContent = "Importing...";
       statusEl.textContent = "Importing graph...";
       try {
-        const r = await api("/graphrag/import", { method: "POST", body: JSON.stringify(body) });
+        const { result: r } = await api("/graphrag/import", { method: "POST", body: JSON.stringify(body) });
         statusEl.textContent =
           `Imported ${r.format} "${r.title}" · +${r.entities_added} entities, ` +
           `~${r.entities_updated} updated, +${r.relationships_added} relationships ` +
@@ -1740,7 +2128,7 @@
       groundingEl.innerHTML = "";
       const mode = document.getElementById("graphGoverned").checked ? "governed" : "exploratory";
       try {
-        const res = await api("/graphrag/query", { method: "POST", body: JSON.stringify({ question, model, mode }) });
+        const res = await api("/graphrag/query", { method: "POST", body: JSON.stringify({ question, model, mode, strategy: document.getElementById("graphStrategy").value }) });
         const receipt = res.answer_id ? ` · receipt <span class="mono">${escapeHtml(res.answer_id)}</span>` : "";
         if (res.abstained) {
           groundingEl.innerHTML = `${pill("abstained", [], ["abstained"])} ${escapeHtml(res.abstain_reason || "")}${receipt}`;
@@ -1750,6 +2138,8 @@
         } else {
           groundingEl.innerHTML = `${pill("grounded", ["grounded"], [])} Every citation matches a retrieved source.${receipt}`;
         }
+        if (res.retrieval?.strategy) groundingEl.append(" · Retrieval: " + res.retrieval.strategy);
+        if (res.retrieval?.fallback) groundingEl.append(" · Fallback: " + res.retrieval.fallback);
         answerEl.innerHTML = `<div class="chat-msg user"><span class="who">You</span>${escapeHtml(question)}</div>
           <div class="chat-msg assistant"><span class="who">VeritasGraph</span>${escapeHtml(res.answer)}</div>`;
         renderList("graphPath", res.reasoning_path.map((p) => ({ p })), (item) => `<div class="meta mono">${escapeHtml(item.p)}</div>`);
@@ -1758,8 +2148,8 @@
         }
         renderList("graphCitations", res.citations, (c) => `
           <div>
-            <div class="name mono">${escapeHtml(c.id)}</div>
-            <div class="meta">${escapeHtml((c.text || "").slice(0, 160))}${(c.text || "").length > 160 ? "…" : ""}</div>
+            <details><summary class="name mono" style="cursor:pointer">${escapeHtml(c.id)} ${c.locator ? escapeHtml(c.locator.page ? "Page " + c.locator.page : c.locator.start != null ? c.locator.start + "s" : c.locator.method) : ""}</summary>
+            <div class="meta">${escapeHtml(c.title)} · ${escapeHtml(c.text || "")}</div></details>
           </div>
           ${pill("source", ["source"], [])}
         `);

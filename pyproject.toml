@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veritasgraph-mcp"
-version = "0.3.0"
+version = "0.4.0"
 description = "The first zero-trust, air-gapped Enterprise GraphRAG server for the Model Context Protocol (MCP)."
 readme = "veritasgraph_mcp/README.md"
 requires-python = ">=3.10"
@@ -46,6 +46,8 @@ joss = [
     "httpx==0.28.1",
 ]
 studio = [
+    "Pillow>=10",
+    "numpy>=1.26",
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
     "pydantic>=2.5",
@@ -68,6 +70,7 @@ structured-hive = ["pyhive[hive-pure-sasl]>=0.7", "thrift>=0.16"]
 structured-saas = ["snowflake-sqlalchemy>=1.6", "databricks-sqlalchemy>=2.0"]
 rerank-local = ["sentence-transformers>=3.0"]
 dev = [
+    "playwright>=1.48",
     "pytest>=8",
     "ruff>=0.5",
     "pip-licenses>=4.4",

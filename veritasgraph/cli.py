@@ -55,6 +55,31 @@ def _cmd_compile(args: argparse.Namespace) -> int:
     return 1 if run.get("status") == "busy" else 0
 
 
+def _cmd_package(args: argparse.Namespace) -> int:
+    from veritasgraph import packages
+
+    try:
+        if args.action == "export":
+            raw = packages.export(_engine(), args.media)
+            with args.path.open("xb") as out:
+                out.write(raw)
+            print(json.dumps({"bytes": len(raw)}))
+        else:
+            with args.path.open("rb") as src:
+                raw = src.read(packages.LIMIT + 1)
+            result = packages.transfer(_engine(), raw, args.action == "import" and not args.dry_run)
+            print(json.dumps(result, indent=2))
+    except (ValueError, OSError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    return 0
+
+
+def _cmd_quality(_args: argparse.Namespace) -> int:
+    print(json.dumps(_engine().quality(), indent=2))
+    return 0
+
+
 def _cmd_export(args: argparse.Namespace) -> int:
     data = json.dumps(_engine().export_graph(), indent=2, default=str)
     if args.output == "-":
@@ -177,6 +202,20 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("compile", help="run the ontology compile pipeline once")
     p.add_argument("--actor", default="cli")
     p.set_defaults(func=_cmd_compile)
+
+    p = sub.add_parser("package", help="portable knowledge packages")
+    actions = p.add_subparsers(dest="action", required=True)
+    for action in ("export", "inspect", "import"):
+        command = actions.add_parser(action)
+        command.add_argument("path", type=Path)
+        if action == "export":
+            command.add_argument("--media", type=Path, action="append", default=[])
+        if action == "import":
+            command.add_argument("--dry-run", action="store_true")
+        command.set_defaults(func=_cmd_package)
+
+    p = sub.add_parser("quality", help="report graph quality as JSON")
+    p.set_defaults(func=_cmd_quality)
 
     p = sub.add_parser("export", help="export the graph as JSON")
     p.add_argument("-o", "--output", default="-", help="file path, or - for stdout")

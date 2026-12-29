@@ -1,0 +1,74 @@
+{
+  "index": {
+    "revision": -1,
+    "model": "nomic-embed-text",
+    "sources": 2949
+  },
+  "graph_sha256": "edda019037c3c84b3b09f30a2f789626e0849d2e453ccde4b2a4e5f0d9bfbaf2",
+  "seed": "13",
+  "metrics": {
+    "baseline/all": {
+      "count": 100,
+      "recall_at_10": 0.135,
+      "p95_ms": 106.27724699997998,
+      "fallbacks": 0,
+      "no_seeds": 0
+    },
+    "baseline/comparison": {
+      "count": 16,
+      "recall_at_10": 0.125,
+      "p95_ms": 105.93334899999718,
+      "fallbacks": 0,
+      "no_seeds": 0
+    },
+    "lexical_vector/all": {
+      "count": 100,
+      "recall_at_10": 0.795,
+      "p95_ms": 120.53835999995499,
+      "fallbacks": 0,
+      "no_seeds": 0
+    },
+    "lexical_vector/comparison": {
+      "count": 16,
+      "recall_at_10": 0.9375,
+      "p95_ms": 149.80286499985596,
+      "fallbacks": 0,
+      "no_seeds": 0
+    },
+    "hybrid/all": {
+      "count": 100,
+      "recall_at_10": 0.77,
+      "p95_ms": 138.92578600007255,
+      "fallbacks": 0,
+      "no_seeds": 0
+    },
+    "hybrid/comparison": {
+      "count": 16,
+      "recall_at_10": 0.8125,
+      "p95_ms": 133.98574200004987,
+      "fallbacks": 0,
+      "no_seeds": 0
+    },
+    "baseline/bridge": {
+      "count": 84,
+      "recall_at_10": 0.13690476190476192,
+      "p95_ms": 106.55176199998095,
+      "fallbacks": 0,
+      "no_seeds": 0
+    },
+    "lexical_vector/bridge": {
+      "count": 84,
+      "recall_at_10": 0.7678571428571429,
+      "p95_ms": 119.56861599992408,
+      "fallbacks": 0,
+      "no_seeds": 0
+    },
+    "hybrid/bridge": {
+      "count": 84,
+      "recall_at_10": 0.7619047619047619,
+      "p95_ms": 142.25471200006723,
+      "fallbacks": 0,
+      "no_seeds": 0
+    }
+  }
+}

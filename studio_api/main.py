@@ -26,6 +26,7 @@ from studio_api.graphrag_engine import engine
 from studio_api.routes.evaluation import evaluation_router
 from studio_api.routes.finetune import finetune_router
 from studio_api.routes.graphrag import graphrag_router
+from studio_api.routes.operations import operations, protect_managed_run, schedule
 from studio_api.routes.knowledge import knowledge_router
 from studio_api.routes.medical import medical_router
 from studio_api.routes.mcp import mcp_router
@@ -83,12 +84,13 @@ async def _lifespan(_: FastAPI):
         else None
     )
     s_task, s_stop = await _start_structured()
+    automation_task = asyncio.create_task(schedule())
     try:
         yield
     finally:
         if s_stop is not None:
             s_stop.set()
-        for t in (task, s_task):
+        for t in (task, s_task, automation_task):
             if t is not None:
                 t.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
@@ -132,12 +134,14 @@ app.include_router(workspace_router, dependencies=_protected)
 app.include_router(models_router, dependencies=_protected)
 app.include_router(playground_router, dependencies=_protected)
 app.include_router(graphrag_router, dependencies=_protected)
+app.include_router(operations, dependencies=_protected)
 app.include_router(ontology_router, dependencies=_protected)
 app.include_router(mcp_router, dependencies=_protected)
 app.include_router(structured_router, dependencies=_protected)
 app.include_router(medical_router, dependencies=_protected)
-app.include_router(workflows_router, dependencies=_protected)
-app.include_router(approvals_router, dependencies=_protected)
+_managed = [*_protected, Depends(protect_managed_run)]
+app.include_router(workflows_router, dependencies=_managed)
+app.include_router(approvals_router, dependencies=_managed)
 app.include_router(traces_router, dependencies=_protected)
 
 

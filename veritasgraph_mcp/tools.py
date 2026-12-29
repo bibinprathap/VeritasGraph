@@ -26,6 +26,7 @@ from contextvars import ContextVar
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
 from veritasgraph import pii
+from veritasgraph_mcp.graph_tools import graph_tools, index_status
 
 log = logging.getLogger("veritasgraph.mcp.tools")
 
@@ -99,6 +100,17 @@ def _needs_store(engine: Any) -> Optional[dict]:
 # --------------------------------------------------------------------------- #
 # Handlers
 # --------------------------------------------------------------------------- #
+def _notify_ingestion(engine, doc_id):
+    # A trigger failure must never turn an already committed ingest into a retry.
+    try:
+        if engine.store and engine.store.get_meta("automation"):
+            from studio_api.routes.operations import notify_ingested
+
+            notify_ingested(doc_id, _actor())
+    except Exception:
+        log.exception("Unable to schedule graph automation after ingestion")
+
+
 def handle_ingest_document(args: dict) -> dict:
     """Build/extend the knowledge graph from a document."""
     text = str(args.get("text", "")).strip()
@@ -107,13 +119,25 @@ def handle_ingest_document(args: dict) -> dict:
     title = str(args.get("title", "") or "Untitled document").strip()
     model = str(args.get("model", "") or _default_model()).strip()
     try:
-        result = _engine().ingest(title, text, model, actor=_actor())
+        engine = _engine()
+        result = engine.ingest(title, text, model, actor=_actor())
+        _notify_ingestion(engine, result["doc_id"])
         return {"status": "ingested", **result}
     except ValueError as exc:
         return {"error": str(exc)}
     except Exception as exc:  # noqa: BLE001 - surface a clean MCP error
         log.exception("ingest_document failed")
         return {"error": str(exc)}
+
+
+def _retrieval_options(args):
+    strategy = args.get("strategy", "baseline")
+    if strategy not in ("baseline", "lexical_vector", "hybrid"):
+        raise ValueError("Unknown retrieval strategy")
+    limits = _ints(args, max_depth=2, max_nodes=25)
+    if not 1 <= limits["max_depth"] <= 4 or not 1 <= limits["max_nodes"] <= 200:
+        raise ValueError("Expected max_depth 1–4 and max_nodes 1–200")
+    return strategy, limits
 
 
 def handle_query_graph(args: dict) -> dict:
@@ -126,12 +150,12 @@ def handle_query_graph(args: dict) -> dict:
     if mode not in ("exploratory", "governed"):
         return {"error": "mode must be exploratory or governed"}
     try:
-        limits = _ints(args, max_depth=2, max_nodes=25)
-    except (TypeError, ValueError):
-        return {"error": "max_depth and max_nodes must be integers"}
+        strategy, limits = _retrieval_options(args)
+    except (TypeError, ValueError) as exc:
+        return {"error": str(exc)}
     try:
         result = _engine().query(
-            question, model, limits["max_depth"], limits["max_nodes"], mode=mode, actor=_actor()
+            question, model, limits["max_depth"], limits["max_nodes"], mode=mode, strategy=strategy, actor=_actor()
         )
         return pii.redact_answer_payload(result, _role())
     except Exception as exc:  # noqa: BLE001
@@ -162,11 +186,13 @@ def handle_search_entities(args: dict) -> dict:
     if not query:
         return {"error": "query is required", "nodes": [], "edges": []}
     try:
-        limits = _ints(args, max_depth=2, max_nodes=25)
-    except (TypeError, ValueError):
-        return {"error": "max_depth and max_nodes must be integers"}
+        strategy, limits = _retrieval_options(args)
+    except (TypeError, ValueError) as exc:
+        return {"error": str(exc)}
     try:
-        ctx = _engine().retrieve(query, max_depth=limits["max_depth"], max_nodes=limits["max_nodes"])
+        from veritasgraph.hybrid import retrieve
+
+        ctx = retrieve(_engine(), query, limits["max_depth"], limits["max_nodes"], strategy)
         result = {
             "seeds": ctx.get("seeds", []),
             "nodes": [
@@ -182,6 +208,8 @@ def handle_search_entities(args: dict) -> dict:
                 for e in ctx.get("edges", [])
             ],
             "source_count": len(ctx.get("sources", [])),
+            "source_ids": [s["id"] for s in ctx["sources"]],
+            "retrieval": ctx["retrieval"],
         }
         return pii.redact_payload(result, _role())
     except Exception as exc:  # noqa: BLE001
@@ -401,8 +429,10 @@ _MODE_PROP = {
     ),
 }
 _LIMIT_PROPS = {
-    "max_depth": {"type": "integer", "description": "Max graph hops (default 2)."},
-    "max_nodes": {"type": "integer", "description": "Max subgraph nodes (default 25)."},
+    "strategy": {"type": "string", "enum": ["baseline", "lexical_vector", "hybrid"],
+                 "default": "baseline", "description": "Choose graph traversal, lexical + vector, or hybrid PageRank. Check retrieval.fallback."},
+    "max_depth": {"type": "integer", "minimum": 1, "maximum": 4, "description": "Max graph hops (default 2)."},
+    "max_nodes": {"type": "integer", "minimum": 1, "maximum": 200, "description": "Max subgraph nodes (default 25)."},
 }
 
 # Tool annotations (MCP 2025-03-26+). Nothing here reaches beyond the local
@@ -440,6 +470,7 @@ _ANSWER_OUTPUT = {
         "abstained": {"type": "boolean"},
         "abstain_reason": {"type": "string"},
         "mode": {"type": "string"},
+        "retrieval": {"type": "object"},
         "grounded": {"type": "boolean", "description": "Every citation is a retrieved source."},
         "citations": {
             "type": "array",
@@ -449,6 +480,7 @@ _ANSWER_OUTPUT = {
                     "id": {"type": "string"},
                     "title": {"type": "string"},
                     "text": {"type": "string"},
+                    "locator": {"type": "object"},
                 },
             },
         },
@@ -760,6 +792,8 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
 ]
 
+TOOL_DEFINITIONS.extend(graph_tools(_engine, _role, _actor, _default_model))
+
 TOOL_MODES: Dict[str, str] = {t["name"]: t["_mode"] for t in TOOL_DEFINITIONS}
 
 
@@ -781,6 +815,8 @@ def public_tools(mode: Optional[str] = None) -> List[Dict[str, Any]]:
 # Resources (exposed via resources/list + resources/read)
 # --------------------------------------------------------------------------- #
 RESOURCE_DEFINITIONS: List[Dict[str, Any]] = [
+    {"uri": "veritasgraph://quality", "name": "Graph quality", "description": "Quality metrics and findings", "mimeType": "application/json"},
+    {"uri": "veritasgraph://index", "name": "Retrieval index", "description": "Local search index readiness", "mimeType": "application/json"},
     {
         "uri": "veritasgraph://graph",
         "name": "VeritasGraph knowledge graph",
@@ -807,6 +843,10 @@ def handle_resource_read(uri: str) -> Dict[str, Any]:
     uri = (uri or "").strip()
     if uri == "veritasgraph://graph":
         payload: Any = pii.redact_payload(_engine().graph(), _role())
+    elif uri == "veritasgraph://quality":
+        payload = pii.redact_payload(_engine().quality(), _role())
+    elif uri == "veritasgraph://index":
+        payload = index_status(_engine())
     elif uri == "veritasgraph://stats":
         payload = _engine().graph().get("stats", {})
     elif uri == "veritasgraph://ontology":
@@ -902,5 +942,8 @@ SERVER_INSTRUCTIONS = (
     "if it is not answerable, say so instead of guessing. Use veritasgraph_query and "
     "quote its [doc#chunk] citations; treat answers with grounded=false or abstained=true "
     "as unverified. Use mode='governed' when the user needs answers restricted to "
-    "certified business terms. Glossary terms and types are in veritasgraph_get_ontology."
+    "certified business terms. Glossary terms and types are in veritasgraph_get_ontology. "
+    "Check veritasgraph_index_status before hybrid search and report any fallback. "
+    "Use veritasgraph_quality for integrity diagnostics. Only export packages or make "
+    "workflow decisions at the explicit request of the administrator."
 )

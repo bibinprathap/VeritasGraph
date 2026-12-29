@@ -80,6 +80,9 @@ async def ingest(payload: GraphIngestRequest, request: Request) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001 - translate to a clean HTTP error
         raise _ollama_error(exc) from exc
+    from studio_api.routes.operations import notify_ingested
+
+    notify_ingested(result["doc_id"], caller_actor(request))
     return {"message": "Document ingested", "result": result}
 
 
@@ -110,6 +113,21 @@ async def import_graph(payload: GraphImportRequest, request: Request) -> dict:
     return {"message": "Graph imported", "result": result}
 
 
+@graphrag_router.get("/quality/source")
+async def quality_source(source_id: str, request: Request) -> dict:
+    source = await asyncio.to_thread(engine.quality_source, source_id)
+    if source is None:
+        raise HTTPException(status_code=404, detail="Unknown source")
+    return pii.redact_payload(source, caller_role(request))
+
+
+@graphrag_router.get("/quality")
+async def graph_quality(request: Request) -> dict:
+    """Return graph diagnostics without changing the graph or certification."""
+    report = await asyncio.to_thread(engine.quality)
+    return pii.redact_payload(report, caller_role(request))
+
+
 @graphrag_router.get("/export")
 async def export_graph(request: Request) -> dict:
     """Export the full knowledge graph (sources, entities, relationships) for round-trip."""
@@ -136,6 +154,7 @@ async def query(payload: GraphQueryRequest, request: Request) -> dict:
             payload.max_depth,
             payload.max_nodes,
             mode=payload.mode,
+            strategy=payload.strategy,
             actor=caller_actor(request),
         )
     except Exception as exc:  # noqa: BLE001 - translate to a clean HTTP error

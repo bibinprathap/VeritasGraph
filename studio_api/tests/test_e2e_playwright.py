@@ -43,14 +43,21 @@ def _free_port() -> int:
 @pytest.fixture(scope="session")
 def server():
     """Start uvicorn against a fresh data dir; yield the base URL."""
+    with tempfile.TemporaryDirectory(prefix="studio-e2e-") as data_dir:
+        yield from serve_studio(data_dir)
+
+
+def serve_studio(data_dir, **overrides):
+    """Start an isolated Studio for Playwright suites with explicit test settings."""
     port = _free_port()
-    data_dir = tempfile.mkdtemp(prefix="studio-e2e-")
     env = {
         **os.environ,
         "STUDIO_AUTH": "off",
-        "STUDIO_DATA_DIR": data_dir,
+        "STUDIO_DATA_DIR": str(data_dir),
+        "VERITASGRAPH_DB": str(Path(data_dir) / "veritasgraph.db"),
         "STUDIO_EVAL_STEP_SECONDS": "1",
         "STUDIO_FT_STEP_SECONDS": "1",
+        **overrides,
     }
     proc = subprocess.Popen(
         [
@@ -88,16 +95,18 @@ def server():
         proc.terminate()
         raise RuntimeError("server did not become healthy in time")
 
-    yield {"base": base, "data_dir": data_dir, "proc": proc}
-
-    proc.terminate()
     try:
-        proc.wait(timeout=10)
-    except subprocess.TimeoutExpired:
-        proc.kill()
+        yield {"base": base, "data_dir": data_dir, "proc": proc}
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def playwright_ctx():
     with sync_playwright() as p:
         yield p
@@ -346,6 +355,7 @@ def test_11_state_persists_across_restart(server):
         "STUDIO_DATA_DIR": server["data_dir"],
         "STUDIO_EVAL_STEP_SECONDS": "1",
         "STUDIO_FT_STEP_SECONDS": "1",
+        "VERITASGRAPH_DB": str(Path(server["data_dir"]) / "veritasgraph.db"),
     }
     proc = subprocess.Popen(
         [
@@ -378,9 +388,13 @@ def test_11_state_persists_across_restart(server):
 # =========================================================================== #
 # UI tests (real browser against the static studio page)
 # =========================================================================== #
-def test_ui_sidebar_lists_eight_sections(page: Page):
-    expect(page.locator(".nav button")).to_have_count(10)
-    for label in ["Agents", "Tools", "Knowledge", "Guardrails", "Memory", "Data", "Evaluation", "Fine-tune", "Playground", "Knowledge Graph"]:
+def test_ui_sidebar_lists_sections(page: Page):
+    labels = [
+        "Agents", "Tools", "Knowledge", "Guardrails", "Memory", "Data", "Evaluation",
+        "Medical Safety", "Fine-tune", "Playground", "Knowledge Graph", "Ontology",
+    ]
+    expect(page.locator(".nav button")).to_have_count(len(labels))
+    for label in labels:
         # Exact match: "Knowledge" is a substring of "Knowledge Graph".
         expect(page.get_by_role("button", name=label, exact=True)).to_have_count(1)
 

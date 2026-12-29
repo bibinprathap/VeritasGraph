@@ -341,11 +341,23 @@ The server also offers three prompts (`grounded_answer`, `verify_claim`, `explor
 
 | Mode | Tools exposed (all prefixed `veritasgraph_`) |
 |------|-----------------------------------------------|
-| `read` | `check_answerable`, `query`, `search_entities`, `get_entity`, `get_graph`, `get_ontology`, `search_terms`, `get_term`, `get_answer_receipt`, `compile_status`, `structured_search`, `structured_get_term`, `structured_list_measures`, `structured_ask` |
+| `read` | `quality`, `get_source`, `index_status`, `check_answerable`, `query`, `search_entities`, `get_entity`, `get_graph`, `get_ontology`, `search_terms`, `get_term`, `get_answer_receipt`, `compile_status`, `structured_search`, `structured_get_term`, `structured_list_measures`, `structured_ask` |
 | `write` *(default)* | `read` tools + `ingest_document`, `import_graph`, `propose_term` |
-| `admin` | `write` tools + `clear_graph` (always snapshots first) |
+| `admin` | `write` tools + reindexing, media jobs, packages, automation and `clear_graph` (always snapshots first) |
 
-Resources: `veritasgraph://graph`, `veritasgraph://stats`, `veritasgraph://ontology`. Tools that aren't in the active mode are reported as unknown tools.
+In **Studio → Tools → VeritasGraph MCP**, inspect the effective mode, select a
+tool and run it against the shared graph. The explorer uses the authenticated
+`/mcp/tools` registry and builds inputs from each tool's schema. File inputs
+accept local uploads. Package exports download a .vgk file. Review write
+actions before running them. Studio's direct graph administration controls
+use the Studio administrator role independently of the MCP mode cap.
+
+Set `VERITASGRAPH_MCP_MODE=admin` only for trusted MCP clients. In Compose,
+`STUDIO_MCP_MODE` caps the Studio bridge (default write) and
+`VERITASGRAPH_MCP_MODE` caps the separate stdio container (default read).
+See the [MCP tool guide](veritasgraph_mcp/README.md#tools) for examples.
+
+Resources: `veritasgraph://quality`, `veritasgraph://index`, `veritasgraph://graph`, `veritasgraph://stats`, `veritasgraph://ontology`. Tools that aren't in the active mode are reported as unknown tools.
 
 See [`veritasgraph_mcp/README.md`](veritasgraph_mcp/README.md) for every client's config, the HTTP transport and environment variables.
 
@@ -403,6 +415,137 @@ Foundry Agent / MCP client
 ---
 
 ## 🧰 CLI
+
+### Graph quality
+
+In Studio, open **Knowledge Graph → Check quality**. Sort findings by source ID,
+inspect the linked evidence, or open ontology suggestions for review. After
+correcting an import or reviewing a suggestion, run the check again. The report
+is read-only and does not affect certification or answerability.
+
+Run `veritasgraph quality` for JSON, or request `GET /graphrag/quality` with
+your Studio credentials. The report contains the graph revision, formula
+version, metric counts, affected IDs and findings. Use
+`GET /graphrag/quality/source?source_id=<URL-encoded ID>` for source details
+under the existing redaction policy.
+
+Formula v1 weights records with at least one resolvable source (40%),
+relationships with both endpoints present (30%), matches to certified types
+and predicates where defined (20%), and entities connected to another entity
+by a valid edge (10%). Metrics with zero eligible records drop out and the
+remaining weights scale to 100. An empty graph has a null score. Inspect
+findings even at 100. A valid reference can coexist with a broken one, and
+normalized name matches are review candidates only. A source link alone
+does not establish factual support.
+
+### Hybrid search, ingestion and automation
+
+Open **Knowledge Graph → Graph administration** as an administrator. These
+controls use the authenticated `/graphrag/ops` routes. Use a single Studio
+worker. Its search index and job queue live in memory. Configuration, event
+keys and graph records live in SQLite. Run history, approvals and traces use
+the Studio workspace store. Restarting loses queued work and requires an
+index rebuild.
+
+**Search.** Run `ollama pull nomic-embed-text` if the local model is missing,
+then click **Build search index**. Embeddings use Ollama on loopback port
+11434 by default. Compose sets `VG_EMBED_HOST=http://ollama:11434`. Use only
+a trusted embedding endpoint because it receives source text. Set `VG_EMBED_MODEL` to select another installed model. Under **Ask the
+graph**, select baseline, lexical plus vector, or hybrid. The same options on
+`POST /graphrag/query` are `strategy=baseline`, `lexical_vector`, and `hybrid`
+in the JSON body. The last adds 24 personalized PageRank iterations on the
+bounded graph neighborhood. Reciprocal rank fusion uses a constant of 60
+and returns up to ten chunks. Entity matching, governed checks and citation
+validation remain in force. A stale or unavailable index, timeout or embedding
+failure falls back to graph traversal. Examine `retrieval` in the response or
+receipt for component ranks, graph revision and fallback reason.
+
+Reproduce the [100-question pilot](results/rag/metrics/hotpotqa__graph_strategies__seed13.json)
+with `python -m eval.rag.graph_strategies data/eval_index --seed 13` after
+preparing the local HotpotQA snapshot. Scores measure the fraction of gold
+source titles among the first ten retrieved chunks per question. These are
+retrieval-only results on the same graph. The pilot does not evaluate
+claim-level citation support, unanswerable questions or a held-out deployment
+corpus. Baseline remains the default.
+
+**Files.** Choose an extraction model and a file. Ingestion needs Tesseract
+with English data for PNG/JPEG and PDF OCR, Poppler for PDF rendering, FFmpeg
+and ffprobe for audio/video, and whisper.cpp for speech. Configure
+`VG_WHISPER_CLI` and `VG_WHISPER_MODEL` with local paths. Supported containers
+include WAV, MP3, M4A, FLAC, OGG, MOV, MP4 and WebM. UTF-8 TXT works without
+media tools. Limits are 24 MiB, 40 pages, 10 minutes, 100 chunks, two active
+workers and four outstanding media requests. Video OCR samples roughly every
+15 seconds. Speech timestamps come from Whisper. Check the expanded citation
+to read the extracted passage. Original files are temporary. Extracted text
+passes through the configured PII policy and graph model. Use local model
+settings for offline operation.
+
+The API accepts raw bytes at `POST /graphrag/ops/media?name=scan.pdf&model=...`.
+Poll `GET /graphrag/ops/media/{id}` or cancel with DELETE. Cancellation takes
+effect at processing checkpoints. Retry by resubmitting the original file.
+Successful repeat submissions with the same digest reuse existing evidence.
+
+**Portable graph.** Export downloads a VeritasGraph v1 ZIP archive with a
+JSON manifest, SHA-256 digests, provenance, locators, graph and vocabulary.
+It excludes configuration, audit history, indexes, plugins and original media
+by default. Treat the file as sensitive. Digests check integrity only, so
+verify its origin separately. The 32 MiB limit applies to compressed and
+expanded content. The CLI refuses to overwrite an existing export.
+
+```bash
+veritasgraph package export graph.vgk
+veritasgraph package inspect graph.vgk
+veritasgraph package import graph.vgk --dry-run
+veritasgraph package import graph.vgk
+```
+
+Repeat `--media PATH` on export to include explicitly selected originals
+matching source digests. Attachments stay in the archive. Import validates
+them and restores the extracted graph only. Preview lists additions, ID
+conflicts, mappings and ontology proposals. Import preserves local records,
+unions their evidence, remaps colliding IDs, and submits new vocabulary for
+local certification. It snapshots the graph and commits graph writes,
+proposals and audit together. Studio attempts to rebuild the index after a
+change. Rebuild in Studio after a separate CLI import.
+
+**Automation.** Choose manual, ingestion-complete or scheduled execution.
+Schedules use wall-clock slots of 60–86,400 seconds while Studio runs. The
+default rule pauses when the graph has findings. Inspect the quality report,
+then approve, reject or cancel in Graph administration. Approval applies to
+the reviewed graph revision. A failed step supports up to two automatic
+retries and manual replay. Use a stable event key with
+`POST /graphrag/ops/automation?key=...` to deduplicate submissions. Generic
+workflow actions cannot override managed approvals. Refresh runs to see
+current status and inspect the corresponding workflow trace.
+
+**Local Python plugins.** Only trusted installed modules named in the
+administrator's comma-separated `VG_PLUGINS` environment variable load on
+restart. They execute in the Studio process with its privileges. No plugin
+code is loaded from uploads. A module exports `API_VERSION = 1` and a
+`register(registry)` function. Register unique names as follows.
+
+```python
+API_VERSION = 1
+
+def register(registry):
+    registry.register("loader", ".md", "1", lambda raw: [
+        (raw.decode("utf-8"), {"method": "markdown"})
+    ])
+    registry.register("quality", "strict", "1",
+                      lambda report: report["score"] != 100)
+    registry.register("step", "count", "1", count)
+
+def count(engine, canceled):
+    if canceled():
+        raise InterruptedError()
+    return engine.export_graph()["stats"]
+```
+
+Steps must cooperate with cancellation, return JSON and make any side effects
+idempotent. Disabling a plugin leaves existing evidence readable. Review
+plugin changes before running newly configured steps.
+
+### Commands
 
 `pip install -e ".[studio]"` installs the `veritasgraph` command:
 

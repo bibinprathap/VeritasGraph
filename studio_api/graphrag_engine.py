@@ -525,6 +525,7 @@ class GraphRAGEngine:
         with self._lock:
             if self.store is None:
                 yield
+                self._hybrid = None
                 self._save()
                 return
             try:
@@ -1066,6 +1067,21 @@ class GraphRAGEngine:
             "snapshot_id": snapshot_id,
         }
 
+    def quality_source(self, source_id: str) -> Optional[Dict[str, Any]]:
+        with self._read():
+            source = self.sources.get(source_id)
+            return dict(source) if source is not None else None
+
+    def quality(self) -> Dict[str, Any]:
+        """Hold the graph read lock across all four metrics."""
+        from veritasgraph.quality import score_graph
+
+        with self._read():
+            return score_graph(
+                self.entities, self.relationships, self.sources,
+                self._version if self.store is not None else 0, self._vocabulary(),
+            )
+
     def export_graph(self) -> Dict[str, Any]:
         """Export the full graph (sources, entities, relationships) as JSON."""
         with self._read():
@@ -1329,7 +1345,7 @@ class GraphRAGEngine:
             name = _norm(ent["name"])
             if not name:
                 continue
-            phrase_hit = re.search(rf"(?<!\w){re.escape(name)}(?!\w)", q) is not None
+            phrase_hit = name in q and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", q) is not None
             if phrase_hit or any(rx.search(name) for rx in token_res):
                 seeds.append(eid)
         for eid in self._term_seeds(query):
@@ -1406,10 +1422,12 @@ class GraphRAGEngine:
         mode: str,
         actor: str,
         answerability: Optional[Dict[str, Any]] = None,
+        retrieval: Optional[dict] = None,
     ) -> Dict[str, Any]:
         result: Dict[str, Any] = {
             "answer": answer,
             "abstained": True,
+            "retrieval": retrieval or {},
             "abstain_reason": reason,
             "mode": mode,
             "citations": [],
@@ -1439,6 +1457,7 @@ class GraphRAGEngine:
             return None
         evidence = {
             "seeds": seeds,
+            "retrieval": result.get("retrieval", {}),
             "node_ids": [n["id"] for n in result["subgraph"]["nodes"]],
             "edges": [[e["source"], e["target"]] for e in result["subgraph"]["edges"]],
             "retrieved_source_ids": result["retrieved_source_ids"],
@@ -1469,6 +1488,7 @@ class GraphRAGEngine:
         max_nodes: int = 25,
         *,
         mode: str = "exploratory",
+        strategy: str = "baseline",
         actor: str = "",
     ) -> Dict[str, Any]:
         """Answer a question grounded in the knowledge graph, with citations.
@@ -1480,6 +1500,10 @@ class GraphRAGEngine:
         Every answer (and abstention) is recorded as a receipt with an
         ``answer_id`` when the engine is store-backed.
         """
+        from veritasgraph import hybrid
+
+        if strategy not in ("baseline", "lexical_vector", "hybrid"):
+            raise ValueError("Invalid retrieval strategy")
         if mode not in ("exploratory", "governed"):
             raise ValueError("mode must be 'exploratory' or 'governed'.")
         with self._read():
@@ -1488,6 +1512,7 @@ class GraphRAGEngine:
             return self._abstain(
                 "The knowledge graph is empty. Ingest a document first.",
                 reason="empty_graph",
+                retrieval={"requested": strategy, "strategy": "skipped"},
                 question=question,
                 model=model,
                 mode=mode,
@@ -1503,6 +1528,7 @@ class GraphRAGEngine:
                 return self._abstain(
                     "I can't give a governed answer to this: " + answerability["reason"],
                     reason="not_answerable",
+                    retrieval={"requested": strategy, "strategy": "skipped"},
                     question=question,
                     model=model,
                     mode=mode,
@@ -1510,12 +1536,13 @@ class GraphRAGEngine:
                     answerability=answerability,
                 )
 
-        ctx = self.retrieve(question, max_depth=max_depth, max_nodes=max_nodes)
+        ctx = hybrid.retrieve(self, question, max_depth, max_nodes, strategy)
         if not ctx["seeds"]:
             return self._abstain(
                 "I can't answer this from the knowledge graph: none of the entities "
                 "in the question appear in it.",
                 reason="no_matching_entities",
+                retrieval=ctx["retrieval"],
                 question=question,
                 model=model,
                 mode=mode,
@@ -1564,7 +1591,8 @@ class GraphRAGEngine:
         cited_ids = set(_SOURCE_ID_RE.findall(answer or ""))
         retrieved = {s["id"]: s for s in ctx["sources"]}
         citations = [
-            {"id": sid, "title": s["title"], "text": s["text"]}
+            {"id": sid, "title": s["title"], "text": s["text"],
+             **({"locator": s["locator"]} if "locator" in s else {})}
             for sid, s in retrieved.items()
             if sid in cited_ids
         ]
@@ -1574,6 +1602,7 @@ class GraphRAGEngine:
         result: Dict[str, Any] = {
             "answer": answer,
             "abstained": False,
+            "retrieval": ctx["retrieval"],
             "mode": mode,
             "citations": citations,
             "grounded": grounded,

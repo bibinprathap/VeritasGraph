@@ -140,6 +140,9 @@ medkg-signal-reference/data/synthea/output/
 *.jar
 patent/*
 studio_api/*
+!studio_api/routes/
+studio_api/routes/*
+!studio_api/routes/operations.py
 1571348454 paper.pdf
 1571349206 paper.pdf
 1571349206_paper.txt

@@ -29,8 +29,10 @@ COPY veritasgraph_mcp/ ./veritasgraph_mcp/
 COPY studio_api/ ./studio_api/
 COPY veritasgraph/ ./veritasgraph/
 
-# Install the package (declares its single runtime dep: httpx).
-RUN pip install --upgrade pip && pip install . \
+# Shared Studio operations, local OCR and audio/video decoding.
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr poppler-utils ffmpeg \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install '.[studio]' \
     && useradd --system --uid 10001 --home-dir /data veritas \
     && mkdir -p /data && chown veritas /data
 

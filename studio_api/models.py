@@ -224,6 +224,7 @@ class GraphQueryRequest(BaseModel):
     model: str = Field(min_length=1)
     max_depth: int = Field(default=2, ge=1, le=4)
     max_nodes: int = Field(default=25, ge=1, le=200)
+    strategy: Literal["baseline", "lexical_vector", "hybrid"] = "baseline"
     mode: Literal["exploratory", "governed"] = Field(
         default="exploratory",
         description="governed: require certified glossary terms and withhold ungrounded answers.",
