@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "veritasgraph-mcp"
 version = "0.4.0"
-description = "The first zero-trust, air-gapped Enterprise GraphRAG server for the Model Context Protocol (MCP)."
+description = "GraphRAG for Python and MCP agents with passage citations, knowledge graph retrieval and governed answers."
 readme = "veritasgraph_mcp/README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

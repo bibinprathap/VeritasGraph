@@ -17,7 +17,9 @@ def tokens(text):
 def embed(texts, model, timeout):
     host = os.getenv("VG_EMBED_HOST", "http://127.0.0.1:11434").rstrip("/")
     url = host + "/api/embed"
-    with httpx.Client(trust_env=False, timeout=timeout) as client:
+    socket = os.getenv("VG_OLLAMA_SOCKET")
+    transport = httpx.HTTPTransport(uds=socket) if socket else None
+    with httpx.Client(trust_env=False, timeout=timeout, transport=transport) as client:
         reply = client.post(url, json={"model": model, "input": texts})
         vectors = reply.raise_for_status().json()["embeddings"]
     if len(vectors) != len(texts):

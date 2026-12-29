@@ -253,3 +253,9 @@ campaign/*
 docs/joss/reproduction.md
 scripts/awesome-pr-campaign/verify-bibin.sh
 AWESOME_LIST_SUBMISSION_GUIDE.md
+
+!docs/trace/
+!docs/trace/index.html
+!docs/trace/data.json
+!docs/trace/preview.png
+examples/**/__pycache__/

@@ -1,0 +1,14 @@
+[Unit]
+Description=VeritasGraph disposable public demo
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/VeritasGraph/deploy/public-demo/run.sh 8200
+Restart=always
+RestartSec=4
+RuntimeMaxSec=24h
+TimeoutStopSec=15
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

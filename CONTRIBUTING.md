@@ -6,6 +6,19 @@ are welcome — code, documentation, bug reports, feature ideas, and more.
 
 This document explains how to get involved and the conventions we follow.
 
+## First contributions without a model
+
+Start with the [offline examples](examples/README.md). Pick a small change you can verify locally.
+
+- **Documentation** — Try the pip instructions in a fresh environment. If a step fails, include your OS, Python version and the corrected command in your PR.
+- **Retrieval tests** — Add a synthetic unrelated passage to a test and assert that the retrieved IDs for Orbit stay unchanged. Keep the shared research corpus stable.
+- **Accessibility** — Navigate the [citation demo](docs/trace/index.html) by keyboard. Check case selection and passage expansion at narrow widths. Include before and after screenshots for layout fixes.
+
+Run `python -m examples.joss.trace --check` after changes to retrieval.
+If the output changes intentionally, review the JSON diff after running
+`python -m examples.joss.trace > docs/trace/data.json` and refresh the README preview
+from the matching citations view.
+
 ## Table of Contents
 
 - [Code of Conduct](#code-of-conduct)

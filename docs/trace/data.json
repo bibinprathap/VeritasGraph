@@ -1,0 +1,73 @@
+{
+  "sources": [
+    {
+      "id": "doc_orbit#0",
+      "title": "Project register",
+      "text": "Orbit is managed by Cedar Lab.",
+      "source": "Orbit",
+      "relation": "managed by",
+      "target": "Cedar Lab"
+    },
+    {
+      "id": "doc_cedar#0",
+      "title": "Lab directory",
+      "text": "Cedar Lab is based in Riverton.",
+      "source": "Cedar Lab",
+      "relation": "based in",
+      "target": "Riverton"
+    },
+    {
+      "id": "doc_luna#0",
+      "title": "Other projects",
+      "text": "Luna is managed by Elm Lab.",
+      "source": "Luna",
+      "relation": "managed by",
+      "target": "Elm Lab"
+    }
+  ],
+  "traces": {
+    "supported": {
+      "question": "In which city is the team managing Orbit based?",
+      "answer": "Riverton [doc_orbit#0] [doc_cedar#0].",
+      "grounded": true,
+      "abstained": false,
+      "reason": null,
+      "unknown": [],
+      "retrieved": [
+        "doc_cedar#0",
+        "doc_orbit#0"
+      ],
+      "cited": [
+        "doc_cedar#0",
+        "doc_orbit#0"
+      ]
+    },
+    "unknown": {
+      "question": "In which city is the team managing Orbit based?",
+      "answer": "Riverton [doc_orbit#0] [doc_missing#0].",
+      "grounded": false,
+      "abstained": false,
+      "reason": null,
+      "unknown": [
+        "doc_missing#0"
+      ],
+      "retrieved": [
+        "doc_cedar#0",
+        "doc_orbit#0"
+      ],
+      "cited": [
+        "doc_orbit#0"
+      ]
+    },
+    "unsupported": {
+      "question": "Who designed the Zephyr telescope?",
+      "answer": "I can't answer this from the knowledge graph: none of the entities in the question appear in it.",
+      "grounded": false,
+      "abstained": true,
+      "reason": "no_matching_entities",
+      "unknown": [],
+      "retrieved": [],
+      "cited": []
+    }
+  }
+}

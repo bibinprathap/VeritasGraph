@@ -384,3 +384,26 @@ def test_explorer_package_roundtrip(clean, explorer, tmp_path):
         assert result["applied"] == (name == "import_package")
         assert result["additions"]["entities"] == 2
     assert call(clean, "quality")["score"] == 100
+
+
+def test_studio_token_retry(browser, server, tokens):
+    page = browser.new_page()
+    try:
+        page.goto(server["base"] + "/studio")
+        dialog = page.get_by_role("dialog", name="Sign in to Studio")
+        expect(dialog).to_be_visible()
+        field = dialog.get_by_label("Studio API token")
+        expect(field).to_have_attribute("type", "password")
+        field.fill("discard this")
+        dialog.get_by_text("Cancel").click()
+        page.get_by_role("button", name="API token", exact=True).click()
+        expect(field).to_have_value("")
+        field.fill("invalid")
+        dialog.get_by_text("Sign in", exact=True).click()
+        expect(dialog).to_contain_text("Studio rejected the token")
+        field.fill(tokens["viewer"])
+        with page.expect_response(lambda r: r.url.rstrip("/").endswith("/agents") and r.status == 200):
+            dialog.get_by_text("Sign in", exact=True).click()
+        expect(dialog).not_to_be_visible()
+    finally:
+        page.close()

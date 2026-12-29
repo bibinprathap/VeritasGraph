@@ -184,7 +184,19 @@
       font-size: 13px;
     }
 
+    #tokenDialog {
+      width: min(390px, 90vw);
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    #tokenDialog::backdrop { background: rgba(0, 0, 0, .65); }
+    #tokenDialog input { width: 100%; margin: 12px 0; }
+    #tokenDialog h2 { margin-top: 0; }
     .quick-actions {
+      flex-wrap: wrap;
       display: flex;
       gap: 10px;
     }
@@ -669,14 +681,28 @@
     <main class="main">
       <header class="topbar">
         <div class="title-wrap">
+          <strong id="demoNotice" hidden style="color:#66e4be;font-size:13px">Public demo · Everyone is an admin · Shared data resets daily<br>Use sample data only. Local AI is shared and rate limited.</strong>
           <h1 id="screenTitle">Agent Studio</h1>
           <p id="screenSubtitle">Build and operate enterprise agents with linked tools and governed knowledge.</p>
         </div>
         <div class="quick-actions">
+          <button id="openToken" type="button">API token</button>
           <button id="saveBtn">Save draft</button>
           <button id="deployBtn" class="primary">Deploy workspace</button>
         </div>
       </header>
+      <dialog id="tokenDialog" aria-labelledby="tokenHeading">
+        <form id="tokenForm">
+          <h2 id="tokenHeading">Sign in to Studio</h2>
+          <p id="tokenHint" class="meta"></p>
+          <label for="studioToken">Studio API token</label>
+          <input id="studioToken" type="password" autocomplete="off" required autofocus />
+          <div class="quick-actions">
+            <button type="submit" class="primary">Sign in</button>
+            <button id="cancelToken" type="button">Cancel</button>
+          </div>
+        </form>
+      </dialog>
 
       <section class="workspace">
         <div class="kpi-grid">
@@ -1211,52 +1237,59 @@
 
     // Bearer token for the Studio API (STUDIO_API_TOKENS on the server). Kept in
     // sessionStorage so it is dropped when the tab closes.
+    const publicDemo = document.documentElement.hasAttribute("data-public-demo");
     const TOKEN_KEY = "veritasgraph_studio_token";
-    const TOKEN_PROMPT_GUARD_KEY = "veritasgraph_studio_token_prompted";
-    let authPromptInFlight = null;
-    let authPromptShown = false;
+    const tokenDialog = document.getElementById("tokenDialog");
+    const tokenInput = document.getElementById("studioToken");
+    let promptedThisPage = false;
+
+    if (publicDemo) {
+      document.getElementById("demoNotice").hidden = false;
+      document.getElementById("openToken").hidden = true;
+      // Never send a private credential cached before this origin became a demo.
+      try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+    }
 
     function authHeaders() {
+      if (publicDemo) return {};
       const token = sessionStorage.getItem(TOKEN_KEY);
       return token ? { Authorization: "Bearer " + token } : {};
     }
 
-    async function ensureTokenPrompt() {
-      if (authPromptShown || sessionStorage.getItem(TOKEN_PROMPT_GUARD_KEY) === "1") {
-        return false;
-      }
-      if (authPromptInFlight) {
-        return authPromptInFlight;
-      }
-      authPromptShown = true;
-      sessionStorage.setItem(TOKEN_PROMPT_GUARD_KEY, "1");
-      authPromptInFlight = Promise.resolve().then(() => {
-        sessionStorage.removeItem(TOKEN_KEY);
-        const token = window.prompt("VeritasGraph Studio API token");
-        if (token && token.trim()) {
-          sessionStorage.setItem(TOKEN_KEY, token.trim());
-          window.location.reload();
-          return false;
-        }
-        return false;
-      }).finally(() => {
-        authPromptInFlight = null;
-      });
-      return authPromptInFlight;
+    function showTokenDialog(rejected = false) {
+      promptedThisPage = true;
+      document.getElementById("tokenHint").textContent = rejected
+        ? "Studio rejected the token. Check it and try again."
+        : "Enter the token from your Studio administrator. It stays in this tab until you close it.";
+      tokenDialog.showModal();
     }
 
-    async function api(path, options = {}, retried = false) {
+    document.getElementById("openToken").onclick = () => showTokenDialog();
+    document.getElementById("cancelToken").onclick = () => tokenDialog.close();
+    tokenDialog.onclose = () => { tokenInput.value = ""; };
+    document.getElementById("tokenForm").onsubmit = event => {
+      event.preventDefault();
+      const token = tokenInput.value.trim();
+      if (!token) {
+        tokenInput.value = "";
+        tokenInput.reportValidity();
+        return;
+      }
+      sessionStorage.setItem(TOKEN_KEY, token);
+      window.location.reload();
+    };
+
+    async function api(path, options = {}) {
       const headers = Object.assign(
         { "Content-Type": "application/json" },
         authHeaders(),
         options.headers || {}
       );
       const res = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
-      if (res.status === 401 && !retried) {
-        const ok = await ensureTokenPrompt();
-        if (ok) {
-          return api(path, options, true);
-        }
+      if (res.status === 401 && !publicDemo && !promptedThisPage) {
+        const rejected = !!sessionStorage.getItem(TOKEN_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
+        showTokenDialog(rejected);
       }
       if (!res.ok) {
         throw new Error(path + " -> " + res.status);
@@ -2058,7 +2091,7 @@
     }
 
     async function clearGraph() {
-      if (!confirm("Clear the entire knowledge graph?")) return;
+      if (!confirm(publicDemo ? "Clear the shared demo graph for everyone?" : "Clear the entire knowledge graph?")) return;
       try {
         await api("/graphrag/graph", { method: "DELETE" });
       } catch (err) {
@@ -2417,17 +2450,28 @@
       });
     }
 
+    // Delegation keeps dynamic controls compatible with a strict script policy.
+    const rowActions = new Map(Object.entries({
+      editAgent, deleteAgent, editTool, testTool, toggleTool, deleteTool
+    }));
+    for (const id of ["agentList", "toolList"]) {
+      document.getElementById(id).addEventListener("click", event => {
+        const row = event.target.closest("[data-row-action]");
+        if (row) rowActions.get(row.dataset.rowAction)?.(row.dataset.id);
+      });
+    }
+
     function renderAll() {
       renderList("agentList", data.agents, (item) => `
-        <div class="grow" onclick="editAgent('${item.id}')" style="cursor:pointer">
+        <div class="grow" data-row-action="editAgent" data-id="${escapeHtml(item.id)}" style="cursor:pointer">
           <div class="name">${escapeHtml(item.name)}</div>
           <div class="meta">${escapeHtml(item.kind || "agent")} | ${escapeHtml(cfg(item, "tags", "general"))}</div>
           ${capBadges(item)}
         </div>
         <div class="row-actions">
           ${pill(item.status, ["active"], ["error"])}
-          <button class="ghost xs" onclick="event.stopPropagation(); editAgent('${item.id}')">Edit</button>
-          <button class="ghost xs danger" onclick="event.stopPropagation(); deleteAgent('${item.id}')">Delete</button>
+          <button class="ghost xs" data-row-action="editAgent" data-id="${escapeHtml(item.id)}">Edit</button>
+          <button class="ghost xs danger" data-row-action="deleteAgent" data-id="${escapeHtml(item.id)}">Delete</button>
         </div>
       `);
       highlightEditingAgent();
@@ -2435,16 +2479,16 @@
       fillAgentSelect();
 
       renderList("toolList", data.tools, (item) => `
-        <div class="grow" onclick="editTool('${item.id}')" style="cursor:pointer">
+        <div class="grow" data-row-action="editTool" data-id="${escapeHtml(item.id)}" style="cursor:pointer">
           <div class="name">${escapeHtml(item.name)}</div>
           <div class="meta mono">${escapeHtml(cfg(item, "endpoint", item.kind || ""))}</div>
         </div>
         <div class="row-actions">
           ${pill(item.status, ["connected"], ["disabled"])}
-          <button class="ghost xs" onclick="event.stopPropagation(); testTool('${item.id}')">Test</button>
-          <button class="ghost xs" onclick="event.stopPropagation(); toggleTool('${item.id}')">${item.status === "connected" ? "Disable" : "Enable"}</button>
-          <button class="ghost xs" onclick="event.stopPropagation(); editTool('${item.id}')">Edit</button>
-          <button class="ghost xs danger" onclick="event.stopPropagation(); deleteTool('${item.id}')">Delete</button>
+          <button class="ghost xs" data-row-action="testTool" data-id="${escapeHtml(item.id)}">Test</button>
+          <button class="ghost xs" data-row-action="toggleTool" data-id="${escapeHtml(item.id)}">${item.status === "connected" ? "Disable" : "Enable"}</button>
+          <button class="ghost xs" data-row-action="editTool" data-id="${escapeHtml(item.id)}">Edit</button>
+          <button class="ghost xs danger" data-row-action="deleteTool" data-id="${escapeHtml(item.id)}">Delete</button>
         </div>
       `);
       highlightEditingTool();
@@ -2595,7 +2639,8 @@
     async function loadModels() {
       try {
         const res = await api("/models/");
-        data.models = (res && res.items) || [];
+        const installed = (res && res.items) || [];
+        data.models = publicDemo ? installed.filter(m => m.id !== "nomic-embed-text:latest") : installed;
       } catch (err) {
         console.error("Failed to load local models", err);
         data.models = [];

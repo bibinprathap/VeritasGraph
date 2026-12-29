@@ -66,6 +66,9 @@ jobs:
       - name: Ruff
         run: ruff check veritasgraph studio_api veritasgraph_mcp
 
+      - name: Verify browser replay against offline retrieval
+        run: python -m examples.joss.trace --check
+
       - name: Rebuild JOSS smoke results offline
         run: |
           python -m eval.rag.joss run "$RUNNER_TEMP/smoke"

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace a GraphRAG answer | VeritasGraph</title>
+<meta name="description" content="Follow a two-hop GraphRAG answer to its passages, swap in an unknown citation and see when VeritasGraph abstains.">
+<style>
+* {box-sizing:border-box}
+body {margin:auto;max-width:950px;padding:24px 5%;color:#132f32;background:#f6f7f1;font:17px/1.5 system-ui}
+header,footer,nav,.path,summary {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,summary {justify-content:space-between}
+header {border-bottom:1px solid #bdccc7;padding-bottom:16px}
+a {color:#006958;text-underline-offset:4px}
+h1 {font:normal clamp(40px,6vw,65px)/1.1 Georgia;margin:36px 0 12px;letter-spacing:-.04em}
+nav {margin:26px 0 14px;gap:6px}
+button {font:inherit;font-size:15px;background:white;border:1px solid #97aba6;padding:9px 14px;border-radius:24px}
+button,summary {cursor:pointer}
+button[aria-pressed=true] {background:#123b39;color:white}
+article {background:#123b39;color:white;padding:clamp(16px,4vw,32px);border-radius:16px}
+h2 {font-size:20px;margin:0 0 10px}
+#answer {font:21px/1.5 monospace;overflow-wrap:anywhere;color:#bcf9cb}
+#note {margin-bottom:0}
+.path {justify-content:center;margin:26px auto;font-weight:bold}
+.path span {font-size:14px;font-weight:400}
+details {border-top:1px solid #bdccc7;padding:14px 0}
+summary::before {content:"+"}
+details[open] summary::before {content:"−"}
+summary strong {margin-right:auto}
+small {color:#006958}
+code {overflow-wrap:anywhere}
+footer {margin:28px 0;font-size:15px}
+@media(max-width:600px){.path{flex-direction:column;gap:4px}.path span::after{content:" ↓"} .path b{display:none}}
+</style>
+<header><strong>VeritasGraph</strong><a href="https://github.com/bibinprathap/VeritasGraph">View on GitHub ↗</a></header>
+<h1>Trace an answer to its sources</h1>
+Compare three recorded runs of the Python engine with fixed model replies.
+<nav aria-label="Choose a replay">
+<button data-case="supported">Matching citations</button>
+<button data-case="unknown">Swap one citation</button>
+<button data-case="unsupported">Ask about Zephyr</button>
+</nav>
+<main aria-live="polite">
+<article>
+<h2 id="question">Loading replay…</h2>
+<div id="answer"></div>
+<p id="note"></p>
+</article>
+<div class="path"></div>
+<h2>Inspect the passages</h2>
+<div id="sources"></div>
+</main>
+<p>Matching IDs tell you which passages to check. You still need to read them to verify the claim.</p>
+<footer><a href="data.json" download>Download replay data</a>
+<a href="https://github.com/bibinprathap/VeritasGraph/tree/HEAD/examples">Run it in Python ↗</a></footer>
+<script>
+const get = selector => document.querySelector(selector);
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+async function start() {
+  const response = await fetch("data.json");
+  const {sources, traces} = await response.json();
+  function render() {
+    const key = location.hash.slice(1);
+    const selected = Object.hasOwn(traces, key) ? key : "supported";
+    const trace = traces[selected];
+    document.querySelectorAll("button").forEach(button =>
+      button.setAttribute("aria-pressed", button.dataset.case === selected));
+    get("#question").textContent = trace.question;
+    get("#answer").textContent = trace.answer;
+    get("#note").textContent = trace.abstained
+      ? "Abstained before generation. Zephyr matches no entity in the graph."
+      : trace.grounded ? "Both citations match retrieved passages."
+      : "Flagged as ungrounded. " + trace.unknown.join(", ") + " was never retrieved. The default query still returns the reply.";
+    const path = get(".path");
+    path.replaceChildren();
+    get("#sources").replaceChildren();
+    for (const row of sources) {
+      const retrieved = trace.retrieved.includes(row.id);
+      if (retrieved) {
+        if (!path.childElementCount) path.append(element("strong", row.source));
+        const link = element("span", row.relation);
+        link.append(element("b", " →"));
+        path.append(link, element("strong", row.target));
+      }
+      const status = trace.cited.includes(row.id) ? "Retrieved and cited"
+        : retrieved ? "Retrieved only" : "Outside retrieval";
+      const details = element("details", "");
+      details.open = retrieved;
+      const summary = element("summary", "");
+      summary.append(element("strong", row.title), element("small", status));
+      details.append(summary, element("code", row.id), element("div", row.text));
+      get("#sources").append(details);
+    }
+  }
+  for (const button of document.querySelectorAll("button")) {
+    button.onclick = () => { location.hash = button.dataset.case; };
+  }
+  window.addEventListener("hashchange", render);
+  render();
+}
+start().catch(() => {
+  get("#question").textContent = "Replay unavailable. Serve this directory over HTTP or open the replay data below.";
+});
+</script>
+</html>

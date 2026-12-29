@@ -319,7 +319,19 @@ main() {
 
     cd "$REPO_DIR"
 
-    if curl -fsS "http://${STUDIO_HOST}:${STUDIO_PORT}/health" >/dev/null 2>&1; then
+    # A demo deployment must never fall back to the private database during boot.
+    if [[ -L "$HOME/.config/systemd/user/default.target.wants/veritasgraph-public.service" ]]; then
+        log "Waiting for the isolated Studio demo..."
+        for _ in {1..60}; do
+            if curl -fsS --max-time 2 -D - -o /dev/null "http://${STUDIO_HOST}:${STUDIO_PORT}/ready" 2>/dev/null |
+                    grep -qi '^x-studio-demo: disposable'; then
+                break
+            fi
+            sleep 1
+        done
+        curl -fsS --max-time 2 -D - -o /dev/null "http://${STUDIO_HOST}:${STUDIO_PORT}/ready" |
+            grep -qi '^x-studio-demo: disposable' || { error "Disposable demo unavailable. Refusing private fallback."; exit 1; }
+    elif curl -fsS "http://${STUDIO_HOST}:${STUDIO_PORT}/health" >/dev/null 2>&1; then
         log "studio_api already healthy on ${STUDIO_HOST}:${STUDIO_PORT}; reusing existing instance."
         APP_PID=""
     else

@@ -575,7 +575,9 @@ class GraphRAGEngine:
         body: Dict[str, Any] = {"model": model, "messages": messages, "stream": False}
         if self.chat_options:
             body["options"] = dict(self.chat_options)
-        with httpx.Client(timeout=self.chat_timeout) as client:
+        socket = os.getenv("VG_OLLAMA_SOCKET")
+        transport = httpx.HTTPTransport(uds=socket) if socket else None
+        with httpx.Client(timeout=self.chat_timeout, transport=transport) as client:
             resp = client.post(url, json=body)
             resp.raise_for_status()
             result = resp.json()

@@ -114,7 +114,9 @@ async def chat(
     url = f"{_ollama_base()}/api/chat"
 
     try:
-        async with httpx.AsyncClient(timeout=120.0) as client:
+        socket = os.getenv("VG_OLLAMA_SOCKET")
+        transport = httpx.AsyncHTTPTransport(uds=socket) if socket else None
+        async with httpx.AsyncClient(timeout=120.0, transport=transport) as client:
             resp = await client.post(url, json=body)
             resp.raise_for_status()
             result = resp.json()

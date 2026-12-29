@@ -1,37 +1,41 @@
-# VeritasGraph — The Governed, On-Prem GraphRAG & Agent Framework
+# VeritasGraph
 
-**Build a knowledge graph, inspect source passages and configure when to withhold answers. Local operation depends on the configured models and services.**
+**GraphRAG for Python and MCP agents that need to show their sources.** Build a knowledge graph from documents, follow an answer back to individual passages, and configure governed mode to withhold answers with unrecognized citations.
 
-<img src="https://github.com/bibinprathap/VeritasGraph/blob/restored-main/VeritasGraph.jpeg?raw=true" alt="VeritasGraph Logo" width="140">
-
-[![PyPI version](https://badge.fury.io/py/veritasgraph.svg)](https://badge.fury.io/py/veritasgraph)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![CI](https://github.com/bibinprathap/VeritasGraph/actions/workflows/ci.yml/badge.svg)](https://github.com/bibinprathap/VeritasGraph/actions)
-[![GitHub Stars](https://img.shields.io/github/stars/bibinprathap/VeritasGraph?style=social)](https://github.com/bibinprathap/VeritasGraph)
-[![MCPVault: claimed](https://mcpvault.io/badge/veritasgraph.svg)](https://mcpvault.io/servers/veritasgraph/health?utm_source=external_badge&utm_medium=referral&utm_campaign=mcp_health_report)
-[![Veritas Graph on AI Agents Listing](https://aiagentslisting.com/veritas-graph/badge.svg?claim=f4c079338774177686d7adfcd8ec76be)](https://aiagentslisting.com/mcp/veritas-graph)
 [![PyPI: veritasgraph-mcp](https://img.shields.io/pypi/v/veritasgraph-mcp?label=veritasgraph-mcp)](https://pypi.org/project/veritasgraph-mcp/)
-[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.bibinprathap%2Fveritasgraph-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.bibinprathap/veritasgraph)
 
-[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_MCP_server-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=veritasgraph&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22veritasgraph-mcp%22%5D%7D)
-[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_MCP_server-24bfa5?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=veritasgraph&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22ver
-[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=veritasgraph&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJ2ZXJpdGFzZ3JhcGgtbWNwIl19)
-[![Claude Desktop extension](https://img.shields.io/badge/Claude_Desktop-Download_.mcpb-D97757)](https://github.com/bibinprathap/VeritasGraph/releases/latest)
+**[Explore the citation demo](https://bibinprathap.github.io/VeritasGraph/trace/)** · [Run offline](examples/README.md) · [Launch Studio](#-quick-start) · [Connect an MCP client](#-mcp-server) · [Contribute](CONTRIBUTING.md)
+
+Where is Orbit’s team based? One passage names the lab. Another gives its city. Try swapping a citation or asking about a project missing from the graph.
+
+[![Two passages connect Orbit to Cedar Lab and Riverton](docs/trace/preview.png)](https://bibinprathap.github.io/VeritasGraph/trace/)
+
+The demo replays real retrieval with fixed model replies. Matching IDs let you inspect the evidence. They do not prove a claim.
+
+### Try it without a model
+
+With [uv](https://docs.astral.sh/uv/) installed, run from a fresh checkout. The first run downloads dependencies. No API key, GPU or Ollama required.
+
+```sh
+git clone --depth 1 https://github.com/bibinprathap/VeritasGraph.git
+cd VeritasGraph
+uv run --no-project --with httpx python -m examples.joss.run
+```
+
+```text
+Fixture answer: Riverton [doc_orbit#0] [doc_cedar#0].
+Resolved: doc_cedar#0, doc_orbit#0
+Engine abstention: no_matching_entities
+```
+
+[Use pip instead](examples/README.md) · [Try Studio live](https://bibinprathap.github.io/VeritasGraph/studio/) · [Watch the demo](https://youtu.be/oa8ektm7nLY) · [Watch the research talk](https://www.youtube.com/watch?v=MDo1Mk8R5Wo)
+
+If VeritasGraph helps your project, [star the repository](https://github.com/bibinprathap/VeritasGraph) or [share your use case](https://github.com/bibinprathap/VeritasGraph/issues/new?template=use_case.yml).
 
 Research guides: [Quickstart](docs/joss/quickstart.md), [Benchmark preparation](docs/joss/data.md), [Reproduction](docs/joss/reproduction.md), [Applications](docs/joss/applications.md) and [Limitations](docs/joss/limitations.md).
-
-🌐 [Live site](https://veritasgraph.netlify.app/) · 🎮 [Try the Studio live](https
-
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=MDo1Mk8R5Wo"><img src="https://img.youtube.com/vi/MDo1Mk8R5Wo/maxresdefault.jpg" alt="Building Auditable Deep-Research Agents — Live at MBZUAI" width="48%"></a>
-  &nbsp;
-  <a href="https://youtu.be/oa8ektm7nLY"><img src="https://img.youtube.com/vi/oa8ektm7nLY/maxresdefault.jpg" alt="VeritasGraph Master Demo" width="48%"></a>
-</p>
-
-> **[▶️ Watch the full talk & live demo on YouTube (27 mins)](https://www.youtube.com/watch?v=MDo1Mk8R5Wo)**
-
----
 
 ## ✨ What's new
 
@@ -325,7 +329,12 @@ More controls:
 
 ## 🔌 MCP server
 
-VeritasGraph ships a [Model Context Protocol](https://modelcontextprotocol.io/) server: *a zero-trust, air-gapped enterprise GraphRAG server for MCP.* Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Cline, Continue, Codex and Gemini CLI connect over stdio (or Streamable HTTP) with **zero external data egress**. It is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.bibinprathap/veritasgraph) as `io.github.bibinprathap/veritasgraph`.
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_MCP_server-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=veritasgraph&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22veritasgraph-mcp%22%5D%7D)
+[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_MCP_server-24bfa5?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=veritasgraph&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22veritasgraph-mcp%22%5D%7D&quality=insiders)
+[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=veritasgraph&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJ2ZXJpdGFzZ3JhcGgtbWNwIl19)
+[![Claude Desktop extension](https://img.shields.io/badge/Claude_Desktop-Download_.mcpb-D97757)](https://github.com/bibinprathap/VeritasGraph/releases/latest)
+
+Connect an agent to VeritasGraph over stdio or the Studio bridge. Local operation depends on the configured model endpoints, tools and plugins. It is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.bibinprathap/veritasgraph) as `io.github.bibinprathap/veritasgraph`.
 
 | Install with | Command / link |
 |---|---|
@@ -334,7 +343,7 @@ VeritasGraph ships a [Model Context Protocol](https://modelcontextprotocol.io/) 
 | Docker | `docker run --rm -i -v veritasgraph:/data ghcr.io/bibinprathap/veritasgraph-mcp` |
 | Claude Code | `claude mcp add veritasgraph -- uvx veritasgraph-mcp` |
 | Claude Desktop | Download `veritasgraph-mcp-*.mcpb` from the [latest release](https://github.com/bibinprathap/VeritasGraph/releases/latest) and open it |
-| VS Code / Cursor | Use the install badges at the top of this page |
+| VS Code / Cursor | Use the install badges above |
 | From a clone | `VERITASGRAPH_MCP_MODE=read python -m veritasgraph_mcp` |
 
 The server also offers three prompts (`grounded_answer`, `verify_claim`, `explore_entity`), tool annotations (read-only / destructive hints), and structured output for `check_answerable` and `query`.

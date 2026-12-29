@@ -1,0 +1,37 @@
+name: Share a use case
+description: Show what you built or describe a workflow you want to try.
+title: "[Use case] "
+body:
+  - type: markdown
+    attributes:
+      value: This is public. Use synthetic examples and omit credentials, private documents and personal data.
+  - type: dropdown
+    id: interface
+    attributes:
+      label: How do you use VeritasGraph?
+      multiple: true
+      options:
+        - Python
+        - Studio
+        - MCP
+        - CLI
+        - Still exploring
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: What question should the graph answer?
+      description: Describe the sources and the decision the answer supports.
+      placeholder: Which team owns a service listed in an incident report?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What worked or got in the way?
+      description: Include an example citation or a case where you wanted the system to abstain.
+  - type: input
+    id: link
+    attributes:
+      label: Public demo or write-up (optional)

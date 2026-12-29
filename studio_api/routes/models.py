@@ -34,7 +34,11 @@ def _ollama_base() -> str:
 
 def _from_http() -> list[dict]:
     url = f"{_ollama_base()}/api/tags"
-    resp = httpx.get(url, timeout=3.0)
+    if socket := os.getenv("VG_OLLAMA_SOCKET"):
+        with httpx.Client(transport=httpx.HTTPTransport(uds=socket), timeout=3.0) as client:
+            resp = client.get(url)
+    else:
+        resp = httpx.get(url, timeout=3.0)
     resp.raise_for_status()
     payload = resp.json()
     models: list[dict] = []
