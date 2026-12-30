@@ -136,9 +136,10 @@ models-huggingface = [
 graph-neo4j = ["neo4j>=5.0.0"]
 graph-falkordb = ["falkordb>=1.0.0", "redis>=4.3.0"]
 graph-amazon-neptune = ["boto3>=1.24.0", "neo4j>=5.0.0"]
+graph-hydradb = ["neo4j>=5.0.0"]
 
 graph-all = [
-  "veritas-reason[graph-neo4j,graph-falkordb,graph-amazon-neptune]"
+  "veritas-reason[graph-neo4j,graph-falkordb,graph-amazon-neptune,graph-hydradb]"
 ]
 
 # ---- Vector Store Backends ----

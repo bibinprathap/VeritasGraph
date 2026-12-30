@@ -1,6 +1,6 @@
 # Graph Store Module Usage Guide
 
-The Graph Store module provides comprehensive property graph database integration for the VeritasReason framework, supporting multiple backends including **Neo4j** and **FalkorDB**.
+The Graph Store module provides comprehensive property graph database integration for the VeritasReason framework, supporting multiple backends including **Neo4j**, **FalkorDB**, and **HydraDB**.
 
 ## Table of Contents
 
@@ -30,6 +30,9 @@ pip install neo4j
 
 # FalkorDB
 pip install falkordb
+
+# HydraDB (Bolt; reuses the Neo4j driver)
+pip install neo4j
 ```
 
 ### Docker Setup for FalkorDB
@@ -150,6 +153,35 @@ store = GraphStore(
 store.connect()
 ```
 
+### HydraDB Configuration
+
+HydraDB is an object-store-native graph database that speaks Bolt. It is **not** a drop-in Neo4j replacement: it accepts a documented OpenCypher subset, keys vertices by non-negative integer `id`, requires directed single-type relationship patterns, and auto-commits each statement.
+
+```python
+from veritasreason.graph_store import GraphStore
+
+store = GraphStore(
+    backend="hydradb",
+    uri="bolt://127.0.0.1:7687",
+    user="neo4j",
+    token="local-development-token-32-bytes",
+    database="default",
+    cell_id="cell-0",
+)
+store.connect()
+```
+
+Use `bolt://` for local development. Deployed instances should use TLS (`neo4j+s://` or `neo4j+ssc://`). The bearer token goes in the password field; the username is `neo4j` by convention.
+
+HydraDB Cypher notes that this backend follows:
+
+- Vertices are matched and merged on integer `id`. String keys are hashed with `hydradb_vertex_id()` and stored as `node_id`.
+- Writes use auto-commit `session.run`. Do not rely on multi-statement `BEGIN`/`COMMIT`, APOC, or Neo4j `CREATE INDEX` / `CREATE CONSTRAINT` DDL.
+- `MERGE` matches on `id` and cannot use `ON CREATE SET` / `ON MATCH SET`. Node upserts use `UNWIND` batches of at most 1000 rows.
+- Relationship patterns must be directed (`->` or `<-`) with one type. `get_relationships(..., direction="both")` runs outgoing and incoming queries separately.
+- Variable-length paths need a fixed source `id` and an explicit upper bound (`*1..3`).
+- `create_index()` is a no-op: HydraDB indexes vertices by integer id and typed adjacency.
+
 ### Environment Variables
 
 Configure backends using environment variables:
@@ -169,6 +201,14 @@ export GRAPH_STORE_NEO4J_PASSWORD=password
 export GRAPH_STORE_FALKORDB_HOST=localhost
 export GRAPH_STORE_FALKORDB_PORT=6379
 export GRAPH_STORE_FALKORDB_GRAPH_NAME=default
+
+# HydraDB
+export GRAPH_STORE_HYDRADB_URI=bolt://127.0.0.1:7687
+export GRAPH_STORE_HYDRADB_USER=neo4j
+export GRAPH_STORE_HYDRADB_TOKEN=local-development-token-32-bytes
+export GRAPH_STORE_HYDRADB_DATABASE=default
+export GRAPH_STORE_HYDRADB_CELL_ID=cell-0
+# Fallbacks: HYDRADB_URI, HYDRADB_USER, HYDRADB_TOKEN
 ```
 
 ## Node Operations
@@ -432,6 +472,7 @@ graph_store_config.update({
 # Get backend-specific configuration
 neo4j_config = graph_store_config.get_neo4j_config()
 falkordb_config = graph_store_config.get_falkordb_config()
+hydradb_config = graph_store_config.get_hydradb_config()
 
 # Get all configuration
 all_config = graph_store_config.get_all()
@@ -550,14 +591,14 @@ print(f"Labels: {stats.get('label_counts')}")
 
 ## Backend Comparison
 
-| Feature | Neo4j | FalkorDB |
-|---------|-------|----------|
-| Query Language | Cypher | OpenCypher |
-| Deployment | Server/Cloud | Server (Redis) |
-| Schema | Schema-optional | Schema-optional |
-| Transactions | ACID | ACID |
-| Performance | Good | Ultra-fast |
-| Use Case | General purpose | Real-time, LLM |
+| Feature | Neo4j | FalkorDB | HydraDB |
+|---------|-------|----------|---------|
+| Query Language | Cypher | OpenCypher | OpenCypher subset |
+| Deployment | Server/Cloud | Server (Redis) | Object storage + Bolt |
+| Schema | Schema-optional | Schema-optional | Integer vertex ids |
+| Transactions | ACID | ACID | Auto-commit statements |
+| Performance | Good | Ultra-fast | Object-store native |
+| Use Case | General purpose | Real-time, LLM | Durable shared graphs |
 
 ## Best Practices
 
